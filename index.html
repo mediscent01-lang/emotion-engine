@@ -670,7 +670,7 @@ html{background:#1F3A26}
 .seg i:nth-child(5){animation-delay:1.2s}.seg i:nth-child(6){animation-delay:1.5s}.seg i:nth-child(7){animation-delay:1.8s}.seg i:nth-child(8){animation-delay:2.1s}
 @keyframes segOn{0%,100%{filter:none}40%{background:rgba(255,255,255,.75)}}
 .page-title,.vhdr-title,.scent-name,.ins-name{font-family:var(--fd)!important;letter-spacing:.02em}
-.scent-name{text-transform:uppercase;font-weight:500!important;letter-spacing:.05em!important}
+.scent-name{font-weight:500!important;letter-spacing:.05em!important}
 .eyebrow{font-family:var(--fd);letter-spacing:.2em!important;text-transform:uppercase}
 .welcome-hero,.scent-hero,.ins-dark,.vhdr,.state-card,.sq-inner{text-shadow:0 2px 14px rgba(6,20,10,.45)}
 @media (prefers-reduced-motion:reduce){.scene .haze,.seg i{animation:none!important}}
@@ -729,7 +729,7 @@ html{background:#1F3A26}
     <div class="welcome-visual scanbox" aria-hidden="true">
       <div class="scan-line"></div><span class="scan-c tl"></span><span class="scan-c tr"></span><span class="scan-c bl"></span><span class="scan-c br"></span>
       <canvas id="wRadar" width="240" height="240"></canvas>
-      <div><div class="wv-cap" style="margin-bottom:6px"><span class="live-dot"></span>LIVE · Emotion Signal</div><div id="wLiveScores"></div></div>
+      <div><div class="wv-cap" style="margin-bottom:6px">Emotion Signal · 예시 화면</div><div id="wLiveScores"></div></div>
     </div>
     <ul class="meta-row" aria-label="안내">
       <li><b data-count="2" data-suf="분">0분</b>소요 시간</li><li><b data-count="11">0</b>질문</li><li><b data-count="10" data-suf="향">0향</b>추천 가능한 향</li>
@@ -774,7 +774,7 @@ html{background:#1F3A26}
     <div class="card card-p light" id="bioUploadCard">
       <label class="consent">
         <input type="checkbox" id="bioConsent">
-        <span><strong>생체신호 이용에 동의합니다 (선택)</strong><br>뇌파·심박 파일은 이 기기 안에서 향 추천 계산에만 쓰고, 서버로 보내거나 저장하지 않습니다. 새로 시작하면 지워집니다.</span>
+        <span><strong>생체신호 이용에 동의합니다 (선택)</strong><br>뇌파·심박 파일은 이 기기 안에서 향 추천 계산에만 쓰고, 서버로 보내지 않으며 원본 파일은 저장하지 않습니다. 계산된 상태 점수만 이 기기에 상담 기록으로 남고, '지난 기록'의 전체 삭제로 지울 수 있습니다.</span>
       </label>
       <div class="bio-upload-zone" id="bioDropZone" onclick="bioPick()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();bioPick()}">
         <div style="font-size:32px" aria-hidden="true">📂</div>
@@ -1518,7 +1518,7 @@ const QS=[
   {id:'sensitivity',type:'scale',q:'소리, 빛, 자극에 얼마나 예민하게 반응합니까?',hint:'자극에 대한 반응 역치를 평가하세요.',dim:'→ Stress·Recovery 반영',low:'거의 반응 없음',high:'매우 예민',labels:['둔감','약간','보통','예민','극도예민']},
   {id:'intention',type:'semantic',q:'향을 통해 지금 무엇을 원하십니까?',hint:'현재 상태를 바꿀지 유지할지 선택합니다.',dim:'→ 목표 감정 상태·개입 방향 결정',
    options:[{val:'change',ico:'🔥',t:'전환이 필요합니다',d:'현재 감정에서 벗어나 새로운 상태로'},{val:'keep',ico:'🌿',t:'지금을 유지합니다',d:'현재 컨디션을 깊고 안정적으로 유지'}]},
-  {id:'scentFamilies',type:'multi',q:'평소 좋아하는 향 계열을 선택해 주세요.',hint:'최대 3개까지 선택할 수 있습니다. 이 값이 스탠다드 레시피의 가장 큰 기준이 됩니다.',dim:'→ 취향 DNA·스탠다드 레시피 40% 핵심 기준',max:3,min:1,
+  {id:'scentFamilies',type:'multi',q:'평소 좋아하는 향 계열을 선택해 주세요.',hint:'최대 3개까지 선택할 수 있습니다. 추천에서 가장 크게 반영됩니다.',dim:'→ 취향 DNA·스탠다드 레시피 40% 핵심 기준',max:3,min:1,
    options:[
     {val:'citrus',ico:'🍋',t:'시트러스',d:'베르가못·유자처럼 밝고 산뜻함'},
     {val:'green',ico:'🍃',t:'그린·티',d:'찻잎·허브·잎사귀의 선명함'},
@@ -1618,7 +1618,7 @@ function buildCards(){
     let body='';
     if(q.type==='scale'){
       body=`<div class="sq-scale-lbl"><span>${q.low}</span><span>${q.high}</span></div>
-      <div class="sq-opts">${[1,2,3,4,5].map(v=>`<button class="sq-opt${S.survey[q.id]===v?' sel':''}" type="button" data-q="${q.id}" data-v="${v}"><div class="sq-opt-n">${v}</div><div class="sq-opt-l">${q.labels[v-1]}</div></button>`).join('')}</div><div class="auto-hint">응답을 선택하면 다음 질문으로 자동 이동합니다.</div>`;
+      <div class="sq-opts">${[1,2,3,4,5].map(v=>`<button class="sq-opt${S.survey[q.id]===v?' sel':''}" type="button" data-q="${q.id}" data-v="${v}" aria-label="${v}점 ${q.labels[v-1]}"><div class="sq-opt-n">${v}</div><div class="sq-opt-l">${q.labels[v-1]}</div></button>`).join('')}</div><div class="auto-hint">응답을 선택하면 다음 질문으로 자동 이동합니다.</div>`;
     }else if(q.type==='multi'){
       const selected=Array.isArray(S.survey[q.id])?S.survey[q.id]:[];
       body=`<div class="sq-pref-grid">${q.options.map(o=>`<button class="sq-pref-opt${selected.includes(o.val)?' sel':''}" type="button" data-q="${q.id}" data-v="${o.val}"><span class="sq-pref-ico">${o.ico}</span><div class="sq-pref-t">${o.t}</div><div class="sq-pref-d">${o.d}</div></button>`).join('')}</div><div class="multi-action-row"><div class="pref-counter" id="prefCount-${q.id}">${selected.length} / ${q.max} 선택</div><button type="button" class="multi-done" data-multi-done="${q.id}" ${selected.length>=(q.min||1)?'':'disabled'}>선택 완료</button></div>`;
@@ -1817,7 +1817,7 @@ function runAnalysis(){
   }
   S.timers.forEach(clearTimeout);S.timers=[];
   if(S.waveRAF)cancelAnimationFrame(S.waveRAF);
-  const steps=[['01','Survey Normalize','7문항 → 6축 정규화']];
+  const steps=[['01','Survey Normalize','상태 6문항 → 6축 정규화']];
   if(S.bio)steps.push(['02','Bio-Signal Blend',`NNFX2 EEG·HRV → 6축 (Bio 60% + Survey 40%)`]);
   steps.push(['0'+(steps.length+1),'Dynamic Weight','Survey·Bio 신뢰도 통합'],['0'+(steps.length+2),'Vector Match','코사인 유사도 매칭']);
   $('aSteps').innerHTML=steps.map(x=>`<div class="a-step" id="as${x[0]}"><div class="a-step-n">${x[0]}</div><div><span class="a-step-b">${x[1]}</span><span class="a-step-s">${x[2]}</span></div></div>`).join('');
@@ -1863,11 +1863,11 @@ function renderInsight(){
   if(!S.primary)computeFinal();const{stress,balance,energy,focus,mood,recovery}=S.scores,p=S.primary;
   $('insName').textContent=p.code;$('insBody').textContent=S.copy;
   let st='';
-  if(stress>=75)st=`Stress ${stress}·Recovery ${recovery} — 긴장감이 높게 응답되었습니다.${S.bio?` (Bio RMSSD ${S.bio.raw.rmssd??'—'}ms)`:''} 이 상태를 향 취향과 함께 반영했습니다.`;
-  else if(focus<40)st=`Focus ${focus} — 머리가 흐릿하다고 응답하셨습니다.${S.bio?` (Bio Conc. ${S.bio.raw.conc??'—'}/10)`:''} 이 상태를 향 취향과 함께 반영했습니다.`;
-  else if(mood<40)st=`Mood ${mood} — 기분이 무겁다고 응답하셨습니다. 이 상태를 향 취향과 함께 반영했습니다.`;
-  else if(recovery<40)st=`Recovery ${recovery} — 피로가 쌓였다고 응답하셨습니다.${S.bio?` (RMSSD ${S.bio.raw.rmssd??'—'}ms)`:''} 이 상태를 향 취향과 함께 반영했습니다.`;
-  else st=`6축: S${stress}·B${balance}·E${energy}·F${focus}·M${mood}·R${recovery}${S.bio?` | Bio: RMSSD ${S.bio.raw.rmssd}ms`:''}.`;
+  if(stress>=75)st=`긴장 ${stress} · 회복 ${recovery} — 긴장감이 높다고 답하셨어요. 이 상태를 향 취향과 함께 반영했습니다.`;
+  else if(focus<40)st=`선명도 ${focus} — 머리가 흐릿하다고 답하셨어요. 이 상태를 향 취향과 함께 반영했습니다.`;
+  else if(mood<40)st=`기분 ${mood} — 기분이 무겁다고 답하셨어요. 이 상태를 향 취향과 함께 반영했습니다.`;
+  else if(recovery<40)st=`회복 ${recovery} — 피로가 쌓였다고 답하셨어요. 이 상태를 향 취향과 함께 반영했습니다.`;
+  else st=`긴장 ${stress} · 안정 ${balance} · 활력 ${energy} · 선명도 ${focus} · 기분 ${mood} · 회복 ${recovery}.`;
   const topEQ=Object.entries(p.eq).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${EQ_META[k]?.l||k} ${v}%`).join('·');
   $('insA').textContent=st;$('insB').textContent=`${p.code}의 EQUILIBRIUM에서 ${topEQ}가 두드러집니다.${S.engine?.noteMatch?.notes?.length?` 선택하신 취향과 겹치는 노트: ${S.engine.noteMatch.notes.join(', ')}.`:''}`;$('insC').textContent=p.guide||'손목·목선에 1~2회 뿌려 주세요.';
   $('btnInsProd').onclick=()=>location.href=LINKS[p.code]||SHOP_LIST;
@@ -2097,7 +2097,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     return ma&&mb?(dot/Math.sqrt(ma*mb))*100:50;
   }
   function avoidPenalty(profile,productCode){
-    const pp=PRODUCT_SCENT_PROFILES[productCode]||{}; return (profile.avoid||[]).reduce((s,k)=>s+(safe(pp[k])*.55),0);
+    const pp=PRODUCT_SCENT_PROFILES[productCode]||{}; return (profile.avoid||[]).reduce((s,k)=>s+(safe(pp[k])*1.0),0);
   }
 
 
@@ -2449,11 +2449,25 @@ document.addEventListener('DOMContentLoaded',()=>{
       return {product:p,stateFit:Math.round(stateFit),preferenceFit:Math.round(preferenceFit),history:Math.round(h),preference:Math.round(pr),context:Math.round(c),sku:Math.round(k),penalty:Math.round(pen),final};
     }).sort((a,b)=>b.final-a.final);
 
+    /* v13: 비선호 계열 하드 필터. 비선호 계열 노트 비중이 15%를 넘는 향은 순위 뒤로 보낸다.
+       단, 남는 후보가 3개 미만이면 필터를 적용하지 않고 감점 순위를 그대로 쓴다(avoidRelaxed). */
+    const AVOID_LIMIT=20;
+    ranked.forEach(r=>{
+      const pp=PRODUCT_SCENT_PROFILES[r.product.code]||{};
+      r.avoidShare=(preferenceProfile.avoid||[]).reduce((s,k)=>s+safe(pp[k]),0);
+      r.avoidHit=r.avoidShare>=AVOID_LIMIT;
+    });
+    const cleanCount=ranked.filter(r=>!r.avoidHit).length;
+    const avoidRelaxed=(preferenceProfile.avoid||[]).length>0 && cleanCount<3;
+    if(!avoidRelaxed)ranked.sort((a,b)=>(a.avoidHit-b.avoidHit)||(b.final-a.final));
+
     const primary=ranked[0].product,secondary=ranked[1].product,avoid=ranked[ranked.length-1].product;
     const intervention=computeIntervention(finalState,rel,contradiction,uncertainty,ranked[0].preference,ctx);
     const format=chooseFormat(primary,finalState,ctx,uncertainty);
     let intensity=preferenceProfile.intensity||chooseIntensity(finalState,uncertainty,primary);
-    if(intervention.stage==='STAGE 2'||intervention.stage==='HOLD')intensity='low';
+    /* v13: 고객이 고른 강도를 존중한다. 불확실도가 높거나 HOLD일 때만 한 단계 낮춘다. */
+    const stepDown={strong:'medium',medium:'light',light:'light',low:'low'};
+    if(intervention.stage==='HOLD'||uncertainty>=65)intensity=stepDown[intensity]||intensity;
 
     st.primary=primary;st.alts=[secondary];st.avoid=avoid;st.matchScore=ranked[0].final;
     st.matchReason=[`Preference fit ${ranked[0].preferenceFit}`,`State fit ${ranked[0].stateFit}`,`History ${ranked[0].history}`,`Context ${ranked[0].context}`,contradiction>35?`Contradiction ${contradiction}`:null].filter(Boolean).join(' · ');
@@ -2464,6 +2478,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     st.engine.noteMatch=nm;
     st.copy=makeCopy(primary,finalState,ctx,uncertainty)+` 선호 향 계열 적합도 ${ranked[0].preferenceFit}점을 우선 반영했습니다.`+
       (nm.notes.length?` 선택하신 ${nm.families.map(f=>FAMILY_LABELS[f]||f).join('·')} 취향과 겹치는 실제 노트: ${nm.notes.join(', ')}.`:'');
+    /* v13: 비선호 계열이 조금이라도 들어 있으면 숨기지 않고 알린다. */
+    const avoidIn=(preferenceProfile.avoid||[]).filter(k=>safe((PRODUCT_SCENT_PROFILES[primary.code]||{})[k])>0);
+    if(avoidIn.length)st.copy+=` 참고: 피하고 싶다고 하신 ${avoidIn.map(k=>FAMILY_LABELS[k]||k).join('·')} 계열이 소량 들어 있습니다.`;
+    st.engine.avoidRelaxed=avoidRelaxed;
     return st.engine;
   }
   window.computeFinalMediscent = computeFinalMediscent;
@@ -2849,7 +2867,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   Object.assign(BBAR_CFG.report,{});
   Object.assign(BBAR_CFG.bio,{back:'← 질문으로',next:'결과 보기',nextFn:()=>S.bio&&S.bio.valid?confirmBio():skipBio(),nc:true});
   Object.assign(BBAR_CFG.analysis,{back:'← 이전',next:'바로 결과 보기',nc:true});
-  Object.assign(BBAR_CFG.report,{back:'← 답변 수정',backFn:()=>goPage('survey'),next:'사용 가이드',nc:false});
+  Object.assign(BBAR_CFG.report,{back:'← 답변 수정',backFn:()=>goPage('survey'),next:'향 카드 간직하기',nextFn:openShare,nc:false});
   Object.assign(BBAR_CFG.insight,{back:'← 결과',next:'새 컨설테이션',nc:false});
 
   /* 단계 표시: 질문 → 생체신호 → 결과 */
@@ -2942,7 +2960,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const nm=(S.engine&&S.engine.noteMatch)||{notes:[]};
     const body=el('insBody'); if(body)body.textContent=sc.use?`${sc.use}.`:'';
     const b=el('insB');
-    if(b)b.textContent=`${sc.code}은(는) ${topFamilies(sc.code).join('·')} 계열이 중심인 향이에요.`+(nm.notes.length?` 선택하신 취향과 겹치는 노트: ${nm.notes.join(', ')}.`:'');
+    if(b)b.textContent=`${sc.code} 향은 ${topFamilies(sc.code).join('·')} 계열이 중심인 향이에요.`+(nm.notes.length?` 선택하신 취향과 겹치는 노트: ${nm.notes.join(', ')}.`:'');
   }
 
   function countUp(){
