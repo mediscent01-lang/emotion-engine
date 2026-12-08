@@ -1124,6 +1124,16 @@ html.staff .state-card .st-val{display:inline}
 .share-ov .btn-ol{background:transparent;border-color:rgba(255,255,255,.75);box-shadow:none;color:#fff}
 .share-ov .btn-gh{color:#fff}
 /* [B-END] */
+/* v15.2 휴대폰 카메라 맥박 */
+.bio-cam-opt{border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:14px;padding:14px 16px;margin:14px 0;display:grid;gap:8px;justify-items:start}
+.bio-cam-opt .t{font-weight:600}
+.bio-cam-opt .d{font-size:.86rem;opacity:.8;line-height:1.55}
+#ppgVideo{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+#ppgWave{width:100%;height:96px;display:block;margin:12px 0;border-radius:10px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.ppg-stats{display:flex;justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums}
+#ppgBpm{font-size:1.35rem;font-weight:600}
+.ppg-bar{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden;margin:8px 0 12px}
+.ppg-bar i{display:block;height:100%;width:0;background:currentColor;transition:width .3s}
 </style>
 </head>
 
@@ -1211,14 +1221,19 @@ html.staff .state-card .st-val{display:inline}
     <div class="vhdr">
       <h1 class="page-title" id="bioTitle">몸의 신호도 함께 읽어 볼까요</h1>
       <p class="page-cap">선택 단계</p>
-      <p class="page-desc">매장 측정 장비(NNFX2)의 뇌파·심박 파일이 있으면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
+      <p class="page-desc">휴대폰 카메라로 1분간 맥박을 재거나, 매장 측정 장비(NNFX2)의 뇌파·심박 파일을 올리면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
     </div>
 
     <div class="card card-p light" id="bioUploadCard">
       <label class="consent">
         <input type="checkbox" id="bioConsent">
-        <span><strong>생체신호 이용에 동의합니다 (선택)</strong><br>뇌파·심박 파일은 이 기기 안에서 향 추천 계산에만 쓰고, 서버로 보내지 않으며 원본 파일은 저장하지 않습니다. 계산된 상태 점수만 이 기기에 상담 기록으로 남고, '지난 기록'의 전체 삭제로 지울 수 있습니다.</span>
+        <span><strong>생체신호 이용에 동의합니다 (선택)</strong><br>카메라 맥박 측정과 뇌파·심박 파일은 이 기기 안에서 향 추천 계산에만 쓰고, 서버로 보내지 않으며 카메라 영상·원본 파일은 저장하지 않습니다. 계산된 상태 점수만 이 기기에 상담 기록으로 남고, '지난 기록'의 전체 삭제로 지울 수 있습니다.</span>
       </label>
+      <div class="bio-cam-opt">
+        <div class="t">휴대폰으로 맥박 재기 <span class="muted">· 1분</span></div>
+        <div class="d">검지 끝으로 뒤쪽 카메라(갤럭시는 플래시까지)를 가볍게 덮어 주세요. 영상은 저장하지 않고 밝기 변화만 이 기기에서 계산해요. 의료용 측정이 아니라 오늘의 상태를 참고하는 값이에요.</div>
+        <button class="btn btn-c" type="button" onclick="ppgStart()">카메라로 맥박 재기</button>
+      </div>
       <div class="bio-upload-zone" id="bioDropZone" onclick="bioPick()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();bioPick()}">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
         <div class="t">측정 파일 선택</div>
@@ -1231,11 +1246,25 @@ html.staff .state-card .st-val{display:inline}
       </div>
     </div>
 
+    <div class="card card-p light" id="bioCamCard" style="display:none" aria-live="polite">
+      <h2 class="sec-title">검지 끝으로 카메라를 덮어 주세요</h2>
+      <p class="small muted" id="ppgHint">누르지 말고 가볍게 올려 두세요. 1분 동안 움직이지 않으면 됩니다.</p>
+      <video id="ppgVideo" playsinline muted autoplay aria-hidden="true"></video>
+      <canvas id="ppgWave" width="600" height="120" aria-hidden="true"></canvas>
+      <div class="ppg-stats"><span id="ppgBpm">손끝을 올려 주세요</span><span id="ppgTime">0 / 60초</span></div>
+      <div class="ppg-bar"><i id="ppgBar"></i></div>
+      <p class="small muted">의료용 측정이 아니라 오늘의 상태를 참고하는 값이에요.</p>
+      <div class="action-row">
+        <button class="btn btn-ol" type="button" onclick="ppgCancel()">그만두기</button>
+      </div>
+    </div>
+
     <div class="card card-p light" id="bioResultCard" style="display:none">
       <div class="bio-res-head">
         <span class="bio-blend-badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 10.4l3.5 3.5 7-7.4"/></svg>측정값을 읽었어요</span>
         <span id="bioFileName" class="muted"></span>
       </div>
+      <p class="small" id="bioCamSummary" style="display:none"></p>
       <div class="staff-only">
         <div id="bioInterpret" class="copy-card"></div>
         <div id="bioApplyStatus" class="muted"></div>
@@ -1250,7 +1279,7 @@ html.staff .state-card .st-val{display:inline}
       </details>
       <div class="action-row">
         <button class="btn btn-c" type="button" onclick="confirmBio()">결과 보기</button>
-        <button class="btn btn-ol" type="button" onclick="clearBio()">다른 파일</button>
+        <button class="btn btn-ol" type="button" onclick="clearBio()">다시 하기</button>
       </div>
     </div>
 
@@ -1856,13 +1885,17 @@ function invalidateRecommendation(){
   S._userEQ=null;S.engine=null;S.preferenceProfile=null;S.standardRecipe=null;S.personalizedRecipe=null;
 }
 function clearBio(){
+  if(typeof ppgStop==='function')ppgStop();
   S.bio=null;invalidateRecommendation();
+  if($('bioCamCard'))$('bioCamCard').style.display='none';
+  if($('bioCamSummary'))$('bioCamSummary').style.display='none';
+  if(typeof ppgErrMode==='function')ppgErrMode(false);
   $('bioResultCard').style.display='none';
   $('bioErrorCard').style.display='none';
   $('bioUploadCard').style.display='';
   $('bioFile').value='';
 }
-function skipBio(){S.bio=null;invalidateRecommendation();safeEnterAnalysis();}
+function skipBio(){if(typeof ppgStop==='function')ppgStop();S.bio=null;invalidateRecommendation();safeEnterAnalysis();}
 function confirmBio(){
   if(!S.bio?.valid){toast('먼저 유효한 생체신호 파일을 업로드하거나 건너뛰기를 선택해 주세요.');return;}
   safeEnterAnalysis();
@@ -1919,6 +1952,244 @@ function initBioHandler(){
       }
     });
   }
+}
+
+/* ══ 휴대폰 카메라 맥파(PPG) — v15.2 (2026-12-08) ══
+   검지 끝으로 뒤 카메라(+플래시)를 덮고 1분. 영상은 저장·전송하지 않고, 프레임마다 가운데 영역의 평균 밝기(빨강·초록)만 계산한다.
+   밝기 변화의 최고점 = 맥박 → 박동 간격(RR) → 기존 cleanRR·hrvTimeDomain 으로 RMSSD·심박.
+   카메라로는 뇌파·집중·기분을 알 수 없으므로 그 축은 설문 값을 그대로 쓰고, 품질을 낮게 잡아 엔진이 설문 비중을 높게 둔다.
+   아이폰 사파리는 웹에서 플래시를 켤 수 없어 밝은 곳에서 재야 한다(갤럭시 크롬은 플래시 켜짐). */
+const PPG_SEC=60, PPG_SETTLE=3, PPG_MIN_RR=45, PPG_TIMEOUT=150;
+function ppgMovAvg(x,w){
+  const n=x.length,out=new Float64Array(n),h=Math.floor(w/2),pre=new Float64Array(n+1);
+  for(let i=0;i<n;i++)pre[i+1]=pre[i]+x[i];
+  for(let i=0;i<n;i++){const a=Math.max(0,i-h),b=Math.min(n,i+h+1);out[i]=(pre[b]-pre[a])/(b-a);}
+  return out;
+}
+/* 고르지 않은 프레임 시각 → fs Hz 등간격, 느린 기울기 제거, 뒤집기(혈액이 들어오면 어두워지므로) */
+function ppgPrep(seg,ch,fs){
+  const t0=seg[0].t,n=Math.floor((seg[seg.length-1].t-t0)/1000*fs);
+  const x=new Float64Array(Math.max(0,n));let j=0;
+  for(let i=0;i<n;i++){
+    const t=t0+i*1000/fs;
+    while(j<seg.length-2&&seg[j+1].t<t)j++;
+    const a=seg[j],b=seg[j+1],f=b.t>a.t?Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t))):0;
+    x[i]=a[ch]+(b[ch]-a[ch])*f;
+  }
+  const base=ppgMovAvg(x,Math.round(fs*1.0));
+  const d=x.map((v,i)=>base[i]-v);
+  return ppgMovAvg(d,Math.max(1,Math.round(fs*0.08)));
+}
+/* 0.33~1.5초(40~180회/분) 범위 자기상관 최댓값: 맥박이 뚜렷할수록 1에 가깝다 */
+function ppgPeriodicity(y,fs){
+  let r0=0;for(let i=0;i<y.length;i++)r0+=y[i]*y[i];
+  if(!r0)return 0;
+  let best=0;
+  for(let lag=Math.round(fs*0.33);lag<=Math.round(fs*1.5)&&lag<y.length;lag++){
+    let s=0;for(let i=0;i+lag<y.length;i++)s+=y[i]*y[i+lag];
+    best=Math.max(best,s/r0);
+  }
+  return best;
+}
+function ppgPeaks(y,fs){
+  const n=y.length,w=Math.round(fs*0.2),gap=Math.round(fs*0.3),win=Math.round(fs*2);
+  const sq=new Float64Array(n);for(let i=0;i<n;i++)sq[i]=y[i]*y[i];
+  const rms=ppgMovAvg(sq,win).map(Math.sqrt);
+  const pk=[];
+  for(let i=w;i<n-w;i++){
+    const v=y[i];
+    if(v<=0||v<0.4*rms[i])continue;
+    let isMax=true;
+    for(let k=i-w;k<=i+w;k++){if(k===i)continue;if(y[k]>v||(k<i&&y[k]===v)){isMax=false;break;}}
+    if(!isMax)continue;
+    const den=y[i-1]-2*v+y[i+1];
+    const p=den<0?i+0.5*(y[i-1]-y[i+1])/den:i;
+    if(pk.length&&p-pk[pk.length-1].p<gap){if(v>pk[pk.length-1].v)pk[pk.length-1]={p,v};continue;}
+    pk.push({p,v});
+  }
+  return pk.map(o=>o.p);
+}
+/* segs: 손가락이 계속 올라가 있던 구간들 [[{t(ms),r,g}...],...] → RR(ms) */
+function ppgAnalyze(segs,fs=60){
+  const rr=[];let used=0,scoreSum=0;const channels=[];
+  (segs||[]).forEach(seg=>{
+    if(!seg||seg.length<2)return;
+    const dur=(seg[seg.length-1].t-seg[0].t)/1000;
+    if(dur<8)return;
+    let best=null;
+    ['r','g'].forEach(ch=>{const y=ppgPrep(seg,ch,fs),sc=ppgPeriodicity(y,fs);if(!best||sc>best.sc)best={y,sc,ch};});
+    if(!best||best.sc<0.2)return;
+    const pk=ppgPeaks(best.y,fs);
+    for(let i=1;i<pk.length;i++)rr.push((pk[i]-pk[i-1])*1000/fs);
+    used+=dur;scoreSum+=best.sc*dur;channels.push(best.ch);
+  });
+  return {rr,seconds:Math.round(used),score:used?Math.round(scoreSum/used*100)/100:0,channels};
+}
+/* RR 만으로 bio 객체를 만든다(parseBioXLS 와 같은 모양). 카메라가 모르는 축은 설문 값 */
+function bioFromRR(rrRaw,meta={}){
+  const q=cleanRR(rrRaw||[]);
+  const td=hrvTimeDomain(q.clean.length>=2?q.clean:[]);
+  if(td.hr==null||q.clean.length<10)throw new Error('맥박을 충분히 찾지 못했어요. 검지 끝으로 카메라를 가볍게 덮고, 움직이지 않은 채 다시 재 주세요.');
+  const hasHrv=q.clean.length>=PPG_MIN_RR;
+  const rmssd=hasHrv?td.rmssd:null,hr=td.hr;
+  if(typeof updateScores==='function'){try{updateScores();}catch(e){}}
+  const sv=k=>(S.scores&&Number.isFinite(S.scores[k]))?S.scores[k]:50;
+  const rm_n=bioNorm.rmssd(rmssd),hr_n=bioNorm.hr(hr),inv=v=>v==null?null:100-v;
+  const half=(v,k)=>v==null?sv(k):v*.5+sv(k)*.5;
+  let quality=hasHrv?.62:.48;
+  if(q.artifactRatio>0.10)quality-=Math.min(.18,(q.artifactRatio-0.10)*1.2);
+  if((meta.score||0)<0.35)quality-=.06;
+  quality=Math.max(.30,Math.min(.70,quality));
+  const warnings=[];
+  if(!hasHrv)warnings.push(`정상 박동이 ${q.clean.length}개로 적어 맥박 빠르기만 반영했습니다.`);
+  if(q.artifactRatio>0.10)warnings.push(`흔들림 등으로 박동 ${Math.round(q.artifactRatio*100)}%를 제외했습니다.`);
+  const r1=(v,d)=>v==null?null:Math.round(v*d)/d;
+  return {
+    valid:true,camera:true,
+    stress:bioClamp(bioWavg([[inv(rm_n),.6],[hr_n,.4]],sv('stress'))),
+    balance:bioClamp(half(rm_n,'balance')),
+    energy:bioClamp(half(hr_n,'energy')),
+    focus:bioClamp(sv('focus')),mood:bioClamp(sv('mood')),
+    recovery:bioClamp(rm_n==null?sv('recovery'):rm_n),
+    quality:Math.round(quality*100)/100,
+    coverage:{eeg:0,hrv:hasHrv?2:1,total:hasHrv?2:1},
+    source:'휴대폰 카메라 손끝 맥파',
+    raw:{rmssd:r1(rmssd,10),sdnn:hasHrv?r1(td.sdnn,10):null,pnn50:hasHrv?r1(td.pnn50,10):null,
+      lf_hf:null,hf:null,lf:null,tp:null,hr:r1(hr,10),theta:null,alpha:null,beta:null,conc:null,relax:null,lrbal:null,faa:null,ei:null},
+    rr:{total:(rrRaw||[]).length,clean:q.clean.length,removed:q.removed,artifactPct:Math.round(q.artifactRatio*1000)/10},
+    warnings,
+    device:`휴대폰 카메라${meta.torch?' (플래시)':''} · ${meta.seconds||0}초`,
+    rows:{eeg:0,rr:q.clean.length},
+    sheets:[]
+  };
+}
+
+const PPG={on:false};
+function ppgEl(id){return document.getElementById(id);}
+function ppgShow(which){
+  ['bioUploadCard','bioCamCard','bioResultCard','bioErrorCard'].forEach(id=>{const e=ppgEl(id);if(e)e.style.display=id===which?'':'none';});
+}
+function ppgErrMode(cam){
+  const t=document.querySelector('#bioErrorCard .bio-err-t'),hint=ppgEl('bioErrorMsg')&&ppgEl('bioErrorMsg').nextElementSibling;
+  if(t)t.textContent=cam?'맥박을 재지 못했어요':'파일을 읽지 못했어요';
+  if(hint)hint.style.display=cam?'none':'';
+}
+function ppgFail(msg){
+  ppgStop();
+  ppgErrMode(true);
+  ppgEl('bioErrorMsg').textContent=msg;
+  ppgShow('bioErrorCard');
+}
+async function ppgStart(){
+  if(!bioConsented()){toast('생체신호 이용 동의에 체크한 뒤 측정해 주세요.');$('bioConsent')?.focus();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ppgFail('이 브라우저에서는 카메라를 쓸 수 없어요. 사파리나 크롬 최신 버전에서 https 주소로 열어 주세요.');return;}
+  ppgStop();
+  ppgShow('bioCamCard');
+  ppgEl('ppgHint').textContent='카메라를 여는 중이에요…';
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:320},height:{ideal:240},frameRate:{ideal:30}}});
+    const track=stream.getVideoTracks()[0];
+    let torch=false;
+    try{const cap=track.getCapabilities&&track.getCapabilities();if(cap&&cap.torch){await track.applyConstraints({advanced:[{torch:true}]});torch=true;}}catch(e){}
+    const video=ppgEl('ppgVideo');
+    video.srcObject=stream;video.muted=true;video.setAttribute('playsinline','');
+    await video.play();
+    const cv=document.createElement('canvas');cv.width=32;cv.height=24;
+    Object.assign(PPG,{on:true,stream,track,torch,video,cv,ctx:cv.getContext('2d',{willReadFrequently:true}),
+      segs:[],cur:null,onMs:0,lastT:null,offSince:null,started:performance.now(),lastBpmAt:0});
+    ppgEl('ppgHint').textContent=torch?'플래시가 켜졌어요. 검지 끝으로 카메라와 플래시를 함께 가볍게 덮어 주세요.':'검지 끝으로 뒤 카메라를 가볍게 덮어 주세요. 밝은 곳(창가·조명 아래)에서 재면 더 잘 잡혀요.';
+    ppgLoop();
+  }catch(err){
+    const n=err&&err.name;
+    ppgFail(n==='NotAllowedError'?'카메라 권한이 거부됐어요. 브라우저 설정에서 이 사이트의 카메라를 허용한 뒤 다시 시도해 주세요.':
+      n==='NotFoundError'?'이 기기에서 카메라를 찾지 못했어요.':'카메라를 열지 못했어요. ('+(err&&err.message||err)+')');
+  }
+}
+function ppgLoop(){
+  if(!PPG.on)return;
+  const v=PPG.video;
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback((now,md)=>{ppgFrame(md&&md.mediaTime?md.mediaTime*1000:now);ppgLoop();});
+  else requestAnimationFrame(now=>{ppgFrame(now);ppgLoop();});
+}
+function ppgFrame(t){
+  if(!PPG.on)return;
+  const card=ppgEl('bioCamCard');
+  if(!card||card.offsetParent===null){ppgStop();return;}   // 다른 화면으로 넘어가면 카메라를 끈다
+  if(PPG.lastT!=null&&t<=PPG.lastT)return;
+  const {ctx,cv,video}=PPG;
+  if(!video.videoWidth)return;
+  ctx.drawImage(video,0,0,cv.width,cv.height);
+  const d=ctx.getImageData(6,4,20,16).data;
+  let r=0,g=0,b=0;const px=d.length/4;
+  for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}
+  r/=px;g/=px;b/=px;
+  const on=r>25&&r>g*1.5&&r>b*1.5;
+  const dt=PPG.lastT==null?0:Math.min(200,t-PPG.lastT);
+  PPG.lastT=t;
+  if(on){
+    PPG.offSince=null;
+    if(!PPG.cur){PPG.cur={start:t,pts:[]};}
+    if(t-PPG.cur.start>=PPG_SETTLE*1000){PPG.cur.pts.push({t,r,g});PPG.onMs+=dt;}
+  }else{
+    if(PPG.offSince==null)PPG.offSince=t;
+    if(PPG.cur&&t-PPG.offSince>700){if(PPG.cur.pts.length)PPG.segs.push(PPG.cur.pts);PPG.cur=null;}
+  }
+  ppgDraw(on);
+  const sec=Math.min(PPG_SEC,Math.floor(PPG.onMs/1000));
+  ppgEl('ppgTime').textContent=`${sec} / ${PPG_SEC}초`;
+  ppgEl('ppgBar').style.width=(sec/PPG_SEC*100)+'%';
+  if(!on)ppgEl('ppgBpm').textContent='손끝을 올려 주세요';
+  else if(!PPG.cur||PPG.cur.pts.length<=30*8){if(ppgEl('ppgBpm').textContent==='손끝을 올려 주세요')ppgEl('ppgBpm').textContent='맥박을 찾는 중…';}
+  else if(t-PPG.lastBpmAt>2000&&PPG.cur&&PPG.cur.pts.length>30*8){
+    PPG.lastBpmAt=t;
+    const res=ppgAnalyze([PPG.cur.pts.slice(-30*12)]);
+    const q=cleanRR(res.rr);
+    if(q.clean.length>=4){const hr=60000/(q.clean.reduce((s,v)=>s+v,0)/q.clean.length);ppgEl('ppgBpm').textContent=`${Math.round(hr)} 회/분`;}
+    else ppgEl('ppgBpm').textContent='맥박을 찾는 중…';
+  }
+  if(PPG.onMs>=PPG_SEC*1000)ppgFinish();
+  else if((performance.now()-PPG.started)/1000>PPG_TIMEOUT){
+    if(PPG.onMs>=30000)ppgFinish();
+    else ppgFail('손끝이 자주 떨어져 측정을 마치지 못했어요. 검지 끝을 카메라에 가볍게 올린 채 1분 동안 움직이지 말아 주세요.');
+  }
+}
+function ppgDraw(on){
+  const c=ppgEl('ppgWave');if(!c)return;
+  const x=c.getContext('2d'),W=c.width,H=c.height;
+  x.clearRect(0,0,W,H);
+  const pts=PPG.cur?PPG.cur.pts.slice(-150):[];
+  if(!on||pts.length<20)return;
+  const y=ppgPrep(pts,'r',30);
+  let mx=0;for(const v of y)mx=Math.max(mx,Math.abs(v));
+  if(!mx)return;
+  x.strokeStyle=getComputedStyle(c).color||'#333';x.lineWidth=2;x.beginPath();
+  y.forEach((v,i)=>{const px=i/(y.length-1)*W,py=H/2-v/mx*H*0.42;i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.stroke();
+}
+function ppgStop(){
+  if(!PPG.on&&!PPG.stream)return;
+  PPG.on=false;
+  try{if(PPG.track&&PPG.torch)PPG.track.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});}catch(e){}
+  try{PPG.stream&&PPG.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+  if(PPG.video)PPG.video.srcObject=null;
+  PPG.stream=null;PPG.track=null;
+}
+function ppgCancel(){ppgStop();ppgShow('bioUploadCard');}
+function ppgFinish(){
+  if(PPG.cur&&PPG.cur.pts.length)PPG.segs.push(PPG.cur.pts);
+  PPG.cur=null;
+  const segs=PPG.segs,torch=PPG.torch;
+  ppgStop();
+  try{
+    const res=ppgAnalyze(segs);
+    const bio=bioFromRR(res.rr,{torch,seconds:res.seconds,score:res.score});
+    invalidateRecommendation();
+    S.bio=bio;
+    renderBioResult(bio);
+    const sum=ppgEl('bioCamSummary');
+    if(sum){sum.style.display='';sum.textContent=`평균 맥박 ${Math.round(bio.raw.hr)}회/분 · ${res.seconds}초 측정${bio.raw.rmssd!=null?' · 맥박 간격의 흔들림까지 반영했어요':''}. 질문 답변과 함께 향 추천에 반영합니다.`;}
+    toast('측정을 마쳤어요');
+  }catch(err){ppgFail(err&&err.message||String(err));}
 }
 
 /* ══ SCENT DATABASE v15 — 13향 (2026-12-08) ══
@@ -2389,7 +2660,7 @@ function renderReport(){
     ['Stress',S.scores.stress,bioSrc,'긴장·과부하'],['Balance',S.scores.balance,bioSrc,'안정·회복력'],['Energy',S.scores.energy,bioSrc,'집중·활력'],['Focus',S.scores.focus,bioSrc,'인지·선명도'],['Mood',S.scores.mood,bioSrc,'정서·쾌감가'],['Recovery',S.scores.recovery,bioSrc,'회복·탄력성'],
     ...(S.bio?[['Bio RMSSD',S.bio.raw.rmssd+'ms','NNFX2','부교감 회복력'],['Bio LF/HF',S.bio.raw.lf_hf,'NNFX2','자율신경 균형'],['Bio HR',S.bio.raw.hr+'bpm','NNFX2','심박수'],['Bio Theta',S.bio.raw.theta+'/10','NNFX2','감정·스트레스'],['Bio Alpha',S.bio.raw.alpha+'/10','NNFX2','이완·집중'],['Bio Conc.',S.bio.raw.conc+'/10','NNFX2','집중도']]:
     [['EQ Valence',Math.round(uEQ.valence||0),'추정','긍정 정서'],['EQ Arousal',Math.round(uEQ.arousal||0),'추정','각성 에너지']]),
-    ['Privacy','NO CAMERA','MEDISCENT','얼굴·이미지 미수집'],['Match',S.matchScore+'%','Engine','EQ 코사인 매칭']
+    ['Privacy',S.bio&&S.bio.camera?'CAMERA · ON-DEVICE':'NO CAMERA','MEDISCENT',S.bio&&S.bio.camera?'손끝 밝기만 계산 · 영상 미저장':'얼굴·이미지 미수집'],['Match',S.matchScore+'%','Engine','EQ 코사인 매칭']
   ].map(r=>`<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 }
 

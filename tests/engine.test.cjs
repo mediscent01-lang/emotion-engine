@@ -131,6 +131,47 @@ test('기록에 생체 수치를 남기지 않는다', async () => {
   assert.ok(list.length > 0 && !('rmssd' in list[0]));
 });
 
+/* v15.2 휴대폰 카메라 맥파: 알려진 RR로 만든 손끝 밝기 신호(30fps·흔들리는 프레임 간격·잡음·느린 흔들림)에서 RR을 되찾는다 */
+function synthPPG(rr, { fps = 30, jitter = 4, noise = 0.6, seed = 7 } = {}) {
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const beats = []; let t = 0.5; for (const v of rr) { beats.push(t); t += v / 1000; }
+  const pts = []; const end = t;
+  for (let f = 0, tm = 0; tm < end; f++) {
+    tm = f / fps + (rnd() - 0.5) * jitter / 1000;
+    let v = 180 + 6 * Math.sin(2 * Math.PI * tm / 7);
+    for (const b of beats) { const d = tm - b; if (d > -0.3 && d < 1) v -= 8 * Math.exp(-(((d - 0.12) / 0.07) ** 2)) + 3 * Math.exp(-(((d - 0.4) / 0.09) ** 2)); }
+    v += (rnd() - 0.5) * 2 * noise;
+    pts.push({ t: tm * 1000, r: v, g: v * 0.15 + 20 });
+  }
+  return pts;
+}
+test('카메라 맥파: 1분 신호에서 심박·RMSSD를 되찾는다', () => {
+  const rr = Array.from({ length: 80 }, (_, i) => Math.round(820 + 35 * Math.sin(i / 2.2) + ((i * 7919) % 13) - 6));
+  const truth = ctx.w.eval(`hrvTimeDomain(${JSON.stringify(rr)})`);
+  const res = ctx.w.eval(`(()=>{const r=ppgAnalyze([${JSON.stringify(synthPPG(rr))}]);return JSON.stringify(r)})()`);
+  const r = JSON.parse(res);
+  const td = ctx.w.eval(`hrvTimeDomain(cleanRR(${JSON.stringify(r.rr)}).clean)`);
+  assert.ok(Math.abs(r.rr.length - (rr.length - 1)) <= 2, `RR ${r.rr.length}개`);
+  assert.ok(Math.abs(td.hr - truth.hr) < 1.5, `HR ${td.hr} vs ${truth.hr}`);
+  assert.ok(Math.abs(td.rmssd - truth.rmssd) < 8, `RMSSD ${td.rmssd} vs ${truth.rmssd}`);
+});
+test('카메라 맥파: 잡음뿐이면 맥박을 만들어내지 않는다', () => {
+  let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const pts = Array.from({ length: 1800 }, (_, i) => ({ t: i * 33.3, r: 150 + (rnd() - 0.5) * 4, g: 30 }));
+  const n = ctx.w.eval(`ppgAnalyze([${JSON.stringify(pts)}]).rr.length`);
+  assert.ok(n < 20, `잡음에서 RR ${n}개`);
+  assert.throws(() => ctx.w.eval('bioFromRR([800,810])'));
+});
+test('카메라 맥파 bio: 설문 축(집중·기분)은 설문 값을 쓰고 엔진에 연결된다', () => {
+  const r = ctx.w.eval(`(()=>{S.survey={tension:4,fatigue:2,focus:2,mood:4,social:3,sensitivity:3,need:'settle',useTime:'evening',scentFamilies:['woody'],scentAvoid:['none'],scentCharacter:'soft_comfort',scentIntensity:'medium'};
+    updateScores();const sv={...S.scores};const rr=${JSON.stringify(Array.from({ length: 70 }, (_, i) => 760 + 30 * Math.sin(i / 2)))};
+    const b=bioFromRR(rr,{seconds:60});S.bio=b;computeFinal();
+    return JSON.stringify({cam:b.camera,focus:b.focus===sv.focus,mood:b.mood===sv.mood,rmssd:b.raw.rmssd,q:b.quality,primary:!!S.primary});})()`);
+  const o = JSON.parse(r);
+  assert.ok(o.cam && o.focus && o.mood && o.rmssd > 0 && o.q <= 0.7 && o.primary, r);
+  ctx.w.eval('S.bio=null');
+});
+
 test('엑셀 라이브러리는 취약점이 고쳐진 SheetJS 0.20.3을 먼저 불러온다', () => {
   assert.match(html, /cdn\.sheetjs\.com\/xlsx-0\.20\.3/);
 });
