@@ -1225,7 +1225,7 @@ html.staff .state-card .st-val{display:inline}
     <div class="vhdr">
       <h1 class="page-title" id="bioTitle">몸의 신호도 함께 읽어 볼까요</h1>
       <p class="page-cap">선택 단계</p>
-      <p class="page-desc">휴대폰 카메라로 1분간 맥박을 재거나 8초간 표정을 읽고, 매장 측정 장비(NNFX2)의 뇌파·심박 파일을 올리면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
+      <p class="page-desc">휴대폰 카메라로 1분간 맥박을 재거나 5초간 표정을 읽고, 매장 측정 장비(NNFX2)의 뇌파·심박 파일을 올리면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
     </div>
 
     <div class="card card-p light" id="bioUploadCard">
@@ -1239,7 +1239,7 @@ html.staff .state-card .st-val{display:inline}
         <button class="btn btn-c" type="button" onclick="ppgStart()">카메라로 맥박 재기</button>
       </div>
       <div class="bio-cam-opt">
-        <div class="t">표정으로 오늘의 분위기 읽기 <span class="muted">· 8초</span></div>
+        <div class="t">표정으로 오늘의 분위기 읽기 <span class="muted">· 5초</span></div>
         <div class="d">앞 카메라로 미소·미간·눈 깜빡임 같은 표정 움직임만 숫자로 읽어요. 얼굴 영상은 저장하거나 보내지 않아요.</div>
         <button class="btn btn-ol" type="button" onclick="faceStart()">표정 읽기</button>
       </div>
@@ -1271,7 +1271,7 @@ html.staff .state-card .st-val{display:inline}
     <div class="card card-p light" id="bioFaceCard" style="display:none" aria-live="polite">
       <h2 class="sec-title">표정으로 오늘의 분위기 읽기</h2>
       <div id="faceIntro">
-        <p class="small muted">앞 카메라를 8초 동안 편하게 바라봐 주세요. 미소·미간·눈 깜빡임 같은 표정 움직임만 숫자로 읽어 향 추천에 참고해요. 처음 한 번 표정 읽기 도구(약 13MB)를 내려받으니 와이파이에서 하시면 좋아요.</p>
+        <p class="small muted">앞 카메라를 5초 동안 편하게 바라봐 주세요. 미소·미간·눈 깜빡임 같은 표정 움직임만 숫자로 읽어 향 추천에 참고해요. 처음 한 번 표정 읽기 도구(약 13MB)를 내려받으니 와이파이에서 하시면 좋아요.</p>
         <label class="consent">
           <input type="checkbox" id="faceConsent">
           <span><strong>얼굴 영상 이용에 동의합니다 (선택)</strong><br>영상은 이 기기 안에서 표정 수치를 계산하는 데만 쓰고 바로 버립니다. 얼굴 사진·영상은 저장하거나 서버로 보내지 않아요. 의료용 측정이 아니라 오늘의 분위기를 참고하는 값이에요.</span>
@@ -2237,11 +2237,11 @@ function bioAfterRender(bio){
   if(add)add.style.display=bio.face?'none':'';
 }
 
-/* ══ 표정 — v15.3 (2026-12-08) ══
-   앞 카메라 8초. 기기 안에서 MediaPipe Face Landmarker(공개 라이브러리·모델을 처음 한 번 내려받음)가
+/* ══ 표정 — v15.3.1 (2026-12-08, 5초·320px·미리 불러오기) ══
+   앞 카메라 5초. 기기 안에서 MediaPipe Face Landmarker(공개 라이브러리·모델을 처음 한 번 내려받음)가
    표정 근육 움직임 수치(blendshape: 미소·미간·눈 깜빡임 등)만 계산하고, 영상·얼굴 이미지·얼굴 좌표는 저장·전송하지 않는다.
    표정 → 기분(mood)·긴장(stress)·에너지(energy) 참고값. 카메라 맥박이 있으면 그 결과에 더하고, 없으면 나머지 축은 설문 값. */
-const FACE_SEC=8, FACE_TIMEOUT=40,
+const FACE_SEC=5, FACE_TIMEOUT=30,
   FACE_LIB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
   FACE_MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 /* frames: [{t(ms), bs:{blendshape 이름: 0~1} | null(얼굴 없음)}] */
@@ -2297,16 +2297,21 @@ function bioMergeFace(sum,axes){
 }
 
 const FACE={on:false,lm:null};
-async function faceLoad(){
-  if(FACE.lm)return FACE.lm;
-  const m=await import(FACE_LIB+'/vision_bundle.mjs');
-  const files=await m.FilesetResolver.forVisionTasks(FACE_LIB+'/wasm');
-  const opts=d=>({baseOptions:{modelAssetPath:FACE_MODEL,delegate:d},runningMode:'VIDEO',outputFaceBlendshapes:true,numFaces:1});
-  try{FACE.lm=await m.FaceLandmarker.createFromOptions(files,opts('GPU'));}
-  catch(e){FACE.lm=await m.FaceLandmarker.createFromOptions(files,opts('CPU'));}
-  return FACE.lm;
+/* v15.3.1: 같은 내려받기를 한 번만 하도록 약속(promise)을 기억하고, 동의 화면을 여는 순간 미리 불러 둔다 */
+function faceLoad(){
+  if(FACE.lm)return Promise.resolve(FACE.lm);
+  if(!FACE.loading)FACE.loading=(async()=>{
+    const m=await import(FACE_LIB+'/vision_bundle.mjs');
+    const files=await m.FilesetResolver.forVisionTasks(FACE_LIB+'/wasm');
+    const opts=d=>({baseOptions:{modelAssetPath:FACE_MODEL,delegate:d},runningMode:'VIDEO',outputFaceBlendshapes:true,numFaces:1});
+    try{FACE.lm=await m.FaceLandmarker.createFromOptions(files,opts('GPU'));}
+    catch(e){FACE.lm=await m.FaceLandmarker.createFromOptions(files,opts('CPU'));}
+    return FACE.lm;
+  })().catch(e=>{FACE.loading=null;throw e;});
+  return FACE.loading;
 }
 function faceStart(){
+  faceLoad().catch(()=>{});   // 동의문을 읽는 동안 도구를 미리 받는다(얼굴 영상과 무관한 공개 파일)
   ppgStop();faceStop();
   ppgShow('bioFaceCard');
   ppgEl('faceIntro').style.display='';ppgEl('faceRun').style.display='none';
@@ -2320,12 +2325,12 @@ async function faceBegin(){
   ppgEl('faceBar').style.width='0%';
   const hint=ppgEl('faceHint');hint.textContent='카메라를 여는 중이에요…';
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:30}}});
     const video=ppgEl('faceVideo');
     video.srcObject=stream;video.muted=true;video.setAttribute('playsinline','');
     await video.play();
     Object.assign(FACE,{on:true,stream,video,frames:[],faceMs:0,lastT:null,started:performance.now()});
-    hint.textContent='표정 읽기 도구를 불러오는 중이에요… (처음 한 번만, 잠시 걸려요)';
+    if(!FACE.lm)hint.textContent='표정 읽기 도구를 불러오는 중이에요… (처음 한 번만)';
     const lm=await faceLoad();
     if(!FACE.on)return;
     FACE.started=performance.now();
@@ -2339,11 +2344,13 @@ async function faceBegin(){
 }
 function faceLoop(lm){
   if(!FACE.on)return;
-  requestAnimationFrame(now=>{
+  const v=FACE.video;
+  const next=cb=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(()=>cb(performance.now())):requestAnimationFrame(cb);
+  next(now=>{
     if(!FACE.on)return;
     const card=ppgEl('bioFaceCard');
     if(!card||card.offsetParent===null){faceStop();return;}
-    if(FACE.lastT==null||now-FACE.lastT>=66){
+    if(FACE.lastT==null||now-FACE.lastT>=30){
       const dt=FACE.lastT==null?0:Math.min(200,now-FACE.lastT);
       FACE.lastT=now;
       let bs=null;
@@ -2358,7 +2365,7 @@ function faceLoop(lm){
       ppgEl('faceBar').style.width=Math.min(100,FACE.faceMs/(FACE_SEC*10))+'%';
       if(FACE.faceMs>=FACE_SEC*1000){faceFinish();return;}
       if((now-FACE.started)/1000>FACE_TIMEOUT){
-        if(FACE.frames.filter(f=>f.bs).length>=40)faceFinish();
+        if(FACE.frames.filter(f=>f.bs).length>=25)faceFinish();
         else faceFail('얼굴을 충분히 찾지 못했어요. 밝은 곳에서 얼굴이 동그라미 안에 오도록 하고 다시 시도해 주세요.');
         return;
       }
