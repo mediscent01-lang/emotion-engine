@@ -1225,7 +1225,7 @@ html.staff .state-card .st-val{display:inline}
     <div class="vhdr">
       <h1 class="page-title" id="bioTitle">몸의 신호도 함께 읽어 볼까요</h1>
       <p class="page-cap">선택 단계</p>
-      <p class="page-desc">휴대폰 카메라로 1분간 맥박을 재거나 5초간 표정을 읽고, 매장 측정 장비(NNFX2)의 뇌파·심박 파일을 올리면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
+      <p class="page-desc">휴대폰 카메라로 30초간 맥박을 재거나 5초간 표정을 읽고, 매장 측정 장비(NNFX2)의 뇌파·심박 파일을 올리면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
     </div>
 
     <div class="card card-p light" id="bioUploadCard">
@@ -1234,7 +1234,7 @@ html.staff .state-card .st-val{display:inline}
         <span><strong>생체신호 이용에 동의합니다 (선택)</strong><br>카메라 맥박 측정과 뇌파·심박 파일은 이 기기 안에서 향 추천 계산에만 쓰고, 서버로 보내지 않으며 카메라 영상·원본 파일은 저장하지 않습니다. 계산된 상태 점수만 이 기기에 상담 기록으로 남고, '지난 기록'의 전체 삭제로 지울 수 있습니다.</span>
       </label>
       <div class="bio-cam-opt">
-        <div class="t">휴대폰으로 맥박 재기 <span class="muted">· 1분</span></div>
+        <div class="t">휴대폰으로 맥박 재기 <span class="muted">· 30초</span></div>
         <div class="d">검지 끝으로 뒤쪽 카메라(갤럭시는 플래시까지)를 가볍게 덮어 주세요. 영상은 저장하지 않고 밝기 변화만 이 기기에서 계산해요. 의료용 측정이 아니라 오늘의 상태를 참고하는 값이에요.</div>
         <button class="btn btn-c" type="button" onclick="ppgStart()">카메라로 맥박 재기</button>
       </div>
@@ -1257,10 +1257,10 @@ html.staff .state-card .st-val{display:inline}
 
     <div class="card card-p light" id="bioCamCard" style="display:none" aria-live="polite">
       <h2 class="sec-title">검지 끝으로 카메라를 덮어 주세요</h2>
-      <p class="small muted" id="ppgHint">누르지 말고 가볍게 올려 두세요. 1분 동안 움직이지 않으면 됩니다.</p>
+      <p class="small muted" id="ppgHint">누르지 말고 가볍게 올려 두세요. 30초 동안 움직이지 않으면 됩니다.</p>
       <video id="ppgVideo" playsinline muted autoplay aria-hidden="true"></video>
       <canvas id="ppgWave" width="600" height="120" aria-hidden="true"></canvas>
-      <div class="ppg-stats"><span id="ppgBpm">손끝을 올려 주세요</span><span id="ppgTime">0 / 60초</span></div>
+      <div class="ppg-stats"><span id="ppgBpm">손끝을 올려 주세요</span><span id="ppgTime">0 / 30초</span></div>
       <div class="ppg-bar"><i id="ppgBar"></i></div>
       <p class="small muted">의료용 측정이 아니라 오늘의 상태를 참고하는 값이에요.</p>
       <div class="action-row">
@@ -1990,11 +1990,11 @@ function initBioHandler(){
 }
 
 /* ══ 휴대폰 카메라 맥파(PPG) — v15.2 (2026-12-08) ══
-   검지 끝으로 뒤 카메라(+플래시)를 덮고 1분. 영상은 저장·전송하지 않고, 프레임마다 가운데 영역의 평균 밝기(빨강·초록)만 계산한다.
+   검지 끝으로 뒤 카메라(+플래시)를 덮고 30초(v15.3.2, 1분→30초: 안정 상태 RMSSD는 30초 기록도 쓸 만하다는 초단기 HRV 연구 기준). 영상은 저장·전송하지 않고, 프레임마다 가운데 영역의 평균 밝기(빨강·초록)만 계산한다.
    밝기 변화의 최고점 = 맥박 → 박동 간격(RR) → 기존 cleanRR·hrvTimeDomain 으로 RMSSD·심박.
    카메라로는 뇌파·집중·기분을 알 수 없으므로 그 축은 설문 값을 그대로 쓰고, 품질을 낮게 잡아 엔진이 설문 비중을 높게 둔다.
    아이폰 사파리는 웹에서 플래시를 켤 수 없어 밝은 곳에서 재야 한다(갤럭시 크롬은 플래시 켜짐). */
-const PPG_SEC=60, PPG_SETTLE=3, PPG_MIN_RR=45, PPG_TIMEOUT=150;
+const PPG_SEC=30, PPG_SETTLE=3, PPG_MIN_RR=25, PPG_TIMEOUT=90;
 function ppgMovAvg(x,w){
   const n=x.length,out=new Float64Array(n),h=Math.floor(w/2),pre=new Float64Array(n+1);
   for(let i=0;i<n;i++)pre[i+1]=pre[i]+x[i];
@@ -2184,8 +2184,8 @@ function ppgFrame(t){
   }
   if(PPG.onMs>=PPG_SEC*1000)ppgFinish();
   else if((performance.now()-PPG.started)/1000>PPG_TIMEOUT){
-    if(PPG.onMs>=30000)ppgFinish();
-    else ppgFail('손끝이 자주 떨어져 측정을 마치지 못했어요. 검지 끝을 카메라에 가볍게 올린 채 1분 동안 움직이지 말아 주세요.');
+    if(PPG.onMs>=20000)ppgFinish();
+    else ppgFail('손끝이 자주 떨어져 측정을 마치지 못했어요. 검지 끝을 카메라에 가볍게 올린 채 30초 동안 움직이지 말아 주세요.');
   }
 }
 function ppgDraw(on){

@@ -155,6 +155,11 @@ test('카메라 맥파: 1분 신호에서 심박·RMSSD를 되찾는다', () => 
   assert.ok(Math.abs(td.hr - truth.hr) < 1.5, `HR ${td.hr} vs ${truth.hr}`);
   assert.ok(Math.abs(td.rmssd - truth.rmssd) < 8, `RMSSD ${td.rmssd} vs ${truth.rmssd}`);
 });
+test('카메라 맥파 30초: 약 36박이면 RMSSD까지 계산한다', () => {
+  const rr = Array.from({ length: 38 }, (_, i) => Math.round(820 + 35 * Math.sin(i / 2.2)));
+  const r = JSON.parse(ctx.w.eval(`(()=>{const res=ppgAnalyze([${JSON.stringify(synthPPG(rr))}]);const b=bioFromRR(res.rr,{seconds:res.seconds});return JSON.stringify({sec:res.seconds,rmssd:b.raw.rmssd,hr:b.raw.hr});})()`));
+  assert.ok(r.rmssd != null && Math.abs(r.hr - 73.2) < 2, JSON.stringify(r));
+});
 test('카메라 맥파: 잡음뿐이면 맥박을 만들어내지 않는다', () => {
   let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const pts = Array.from({ length: 1800 }, (_, i) => ({ t: i * 33.3, r: 150 + (rnd() - 0.5) * 4, g: 30 }));
