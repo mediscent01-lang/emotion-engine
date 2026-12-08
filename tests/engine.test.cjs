@@ -13,16 +13,23 @@ test('페이지 스크립트가 오류 없이 실행된다', () => {
   assert.deepStrictEqual(ctx.errors, []);
 });
 
-test('추천 대상은 정보가 확정된 10향이고 제인·뉴리프는 빠진다', () => {
+test('v15: 추천 대상은 13향 전체 (제인·뉴리프·아리랑 포함)', () => {
   const codes = ctx.w.eval('SCENTS.map(s=>s.code)');
-  assert.strictEqual(codes.length, 10);
-  for (const c of ['Secret Garden', 'Violet Hill', 'Sunlit Window', 'Urban Forest']) assert.ok(codes.includes(c), c);
-  assert.ok(!codes.includes('제인') && !codes.includes('뉴리프'));
+  assert.strictEqual(codes.length, 13);
+  for (const c of ['Secret Garden', 'Violet Hill', 'Sunlit Window', 'Urban Forest', 'Jane', 'New Leaf', 'Arirang']) assert.ok(codes.includes(c), c);
 });
 
-test('모든 추천 향에 공식몰 상품 링크가 있다', () => {
+test('상품 링크: 상품 번호가 없는 향은 제인·뉴리프·아리랑뿐이고 상품 목록으로 연결된다', () => {
   const missing = ctx.w.eval('SCENTS.filter(s=>!LINKS[s.code]).map(s=>s.code).join()');
-  assert.strictEqual(missing, '');
+  assert.strictEqual(missing, 'Jane,New Leaf,Arirang');
+  assert.ok(ctx.w.eval('typeof SHOP_LIST==="string" && SHOP_LIST.startsWith("https://")'));
+});
+
+test('v15: 바라는 순간마다 그 순간을 담은 향이 1순위로 나온다 (중간 상태)', () => {
+  const r = ctx.w.eval(`(()=>{const exp={settle:'AnnE',clarity:'Foggy Study',sustain:'The Great',endure:'Red Tara',release:'말괄량이'};const out={};
+    for(const [need,code] of Object.entries(exp)){S.survey={tension:3,fatigue:3,focus:3,mood:3,social:3,sensitivity:3,need,useTime:'morning',scentFamilies:['citrus','woody'],scentAvoid:['none'],scentCharacter:'fresh_clean',scentIntensity:'medium'};S.bio=null;computeFinal();out[need]=S.primary.code===code?'ok':S.primary.code;}
+    return JSON.stringify(out);})()`);
+  assert.strictEqual(r, JSON.stringify({settle:'ok',clarity:'ok',sustain:'ok',endure:'ok',release:'ok'}));
 });
 
 test('노트는 공식몰과 같다 (AnnE: Lemon·Yuzu·Grapefruit / Lavender·Jasmine / Cedarwood·Musk)', () => {

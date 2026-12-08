@@ -921,6 +921,10 @@ body:has(#pageSurvey.on)::before,body:has(#pageBio.on)::before{content:"";positi
 .rep-bottle img,.rep-cap img{position:absolute;display:block;max-width:none;width:238.4%;height:120%;left:-69.5%;top:-2.667%;filter:brightness(var(--bb,1.04)) contrast(var(--bc,1.03))}
 .rep-bottle[data-fmt="50"] img,.rep-cap[data-fmt="50"] img{width:310.3%;height:140.6%;left:-108.6%;top:-19.9%}
 .rep-bottle img:not([src]),.rep-cap img:not([src]){visibility:hidden}
+/* v15: 병 사진이 아직 없는 향(제인·뉴리프·아리랑)은 유리 상자 대신 한글 이름 글자판 */
+.rep-mono{display:none}
+.rep-hero.no-bottle>.rep-bottle,.rep-hero.no-bottle>.rep-cap,.rep-hero.no-bottle>.rep-gloss{display:none}
+.rep-hero.no-bottle>.rep-mono{display:flex;position:absolute;z-index:1;left:50%;bottom:calc(var(--rep-text-h) + 12px);transform:translateX(-50%);width:min(52vw,220px);aspect-ratio:1;border-radius:50%;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,currentColor 35%,transparent);font-family:var(--fd,serif);font-size:clamp(2.2rem,11vw,3.4rem);letter-spacing:.04em;color:inherit;opacity:.9;pointer-events:none}
 /* 월넛 우드캡: 병 전체를 multiply 하면 캡이 검정이 되므로, 캡 부분만 한 번 더 일반 합성(normal)으로 올려 나뭇결·갈색을 살린다(캡은 거의 완전한 직사각형이라 clip-path 로 오려도 가장자리가 깨끗하다) */
 .rep-cap,.rep-hero>.rep-cap{z-index:2;mix-blend-mode:normal;clip-path:inset(3.7% 8.3% 56.5% 8.6% round 1.4%)}
 .rep-cap[data-fmt="50"]{clip-path:inset(3.9% 13.8% 64.1% 10.8% round 1.4%)}
@@ -1157,7 +1161,7 @@ html.staff .state-card .st-val{display:inline}
         <div class="welcome-cta">
           <button class="btn btn-c btn-block w-start" type="button" onclick="goPage('survey')"><span>컨설테이션 시작</span><svg class="w-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="w-sub">
-            <p class="w-meta">약 <b data-count="2" data-suf="분">2분</b> · <b data-count="11" data-suf="문항">11문항</b> · <b data-count="10" data-suf="가지 향">10가지 향</b></p>
+            <p class="w-meta">약 <b data-count="2" data-suf="분">2분</b> · <b data-count="12" data-suf="문항">12문항</b> · <b data-count="13" data-suf="가지 향">13가지 향</b></p>
             <button class="btn btn-gh w-hist" type="button" onclick="goPage('history')">지난 기록</button>
           </div>
         </div>
@@ -1188,8 +1192,8 @@ html.staff .state-card .st-val{display:inline}
     <div class="sq-progress-card">
       <div class="sq-plate" id="sqPlate" aria-hidden="true"></div>
       <div class="sq-progress-col">
-      <div class="sq-progress-row sr-only"><span>답변한 질문</span> <span id="sqFrac" aria-live="polite">0 / 11</span></div>
-      <span class="sq-cur" id="sqCur" aria-hidden="true">01 / 11</span>
+      <div class="sq-progress-row sr-only"><span>답변한 질문</span> <span id="sqFrac" aria-live="polite">0 / 12</span></div>
+      <span class="sq-cur" id="sqCur" aria-hidden="true">01 / 12</span>
       <div class="sq-prog-bar" role="progressbar" aria-label="질문 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sq-prog-fill" id="sqFill" style="width:0%"></div></div>
       </div>
       <div class="sq-axes" aria-hidden="true">
@@ -1323,6 +1327,7 @@ html.staff .state-card .st-val{display:inline}
         <span class="rep-bottle" id="repBottle" data-fmt="30" aria-hidden="true"><img id="repBottleImg" width="720" height="720" alt="" decoding="async"/></span>
         <span class="rep-cap" id="repCap" data-fmt="30" aria-hidden="true"><img id="repCapImg" width="720" height="720" alt="" decoding="async"/></span>
         <span class="rep-gloss" id="repGloss" data-fmt="30" aria-hidden="true"></span>
+        <span class="rep-mono" id="repMono" aria-hidden="true"></span>
       </article>
       <div class="hero-actions">
         <a class="btn btn-c" id="heroBuy" href="https://shifti.co.kr/" rel="noopener">공식몰에서 보기</a>
@@ -1916,55 +1921,116 @@ function initBioHandler(){
   }
 }
 
-/* ══ SCENT DATABASE v12 ══
-   노트: 공식몰 상세페이지·ERP 제품 마스터 기준 (2026-10-20 확인).
-   eq(6D): 기존 STATE ARCHIVE 6향은 v11 값 유지. Nature's Breath 4향은 노트·테마 기반 초기값(추정) — 시향 패널 데이터로 보정 필요.
-   status: 'pending' = 노트·상품 정보가 없어 추천에서 제외 (제인·뉴리프). 정보가 들어오면 'active'로 바꾼다. */
+/* ══ SCENT DATABASE v15 — 13향 (2026-12-08) ══
+   노트 출처: STATE ARCHIVE 6향 = 공식몰 상세페이지·향조설명서(OD) / 제인·뉴리프 = 향조설명서(OD) /
+             Nature's Breath 4향·아리랑 = 리플렛(20261013_SHIFTI_leaflet_botanical_v2). 정리본: 06_마케팅_영업\…\20261124_SHIFTI_13향_노트정리_비주얼원료.md
+   moment: 리플렛 감정 키워드(STATE ARCHIVE·시크릿가든·아리랑). est:true 인 향은 리플렛 키워드가 없어 노트로 정한 초기값(대표 확인 필요).
+   anchor{v,a,s}: 이 향이 어울리는 '지금 상태' 좌표 — v 마음 밝기, a 에너지, s 긴장 (0~100).
+   needs: '지금 향에게 바라는 것' 8가지와의 적합도(0~1). ctx: 쓰는 때 5가지와의 적합도(0~1).
+   status: 'active' 만 추천한다. 13향 모두 active. */
 const NOTE_FAMILY={
-  'Lemon':'citrus','Yuzu':'citrus','Grapefruit':'citrus','Orange':'citrus','Sweet Orange':'citrus','Bergamot':'citrus','Citrus':'citrus','Elemi':'citrus',
-  'Lavender':'green','Rosemary':'green','Peppermint':'green','Petitgrain':'green','Clary Sage':'green','Pine':'green','Green Leaves':'green','Violet Leaf':'green','Aqua':'green',
-  'Jasmine':'floral','Rose':'floral','Neroli':'floral','Magnolia':'floral','Narcissus':'floral','White Floral':'floral',
-  'Violet':'powdery',
-  'Cedarwood':'woody','Cedar':'woody','Woody':'woody','Wood':'woody','Sandalwood':'woody','Cypress':'woody','Vetiver':'woody','Patchouli':'woody',
-  'Musk':'musk','Clean Musk':'musk','Soft Musk':'musk',
-  'Amber':'amber_spice','Ambroxan':'amber_spice','Incense':'amber_spice','Benzoin':'amber_spice','Black Pepper':'amber_spice','Pink Pepper':'amber_spice','Cinnamon':'amber_spice','Cardamom':'amber_spice',
+  'Lemon':'citrus','Yuzu':'citrus','Grapefruit':'citrus','Orange':'citrus','Sweet Orange':'citrus','Bergamot':'citrus','Citrus':'citrus','Elemi':'citrus','Mandarin':'citrus',
+  'Lavender':'green','Soft Lavender':'green','Rosemary':'green','Peppermint':'green','Petitgrain':'green','Clary Sage':'green','Pine':'green','Green Leaves':'green','Green':'green','Violet Leaf':'green','Aqua':'green','Fennel':'green','Aromatic':'green','Angelica':'green','Thyme':'green',
+  'Jasmine':'floral','Rose':'floral','Neroli':'floral','Magnolia':'floral','Narcissus':'floral','White Floral':'floral','Lotus':'floral','Muguet':'floral',
+  'Violet':'powdery','Iris':'powdery','Mimosa':'powdery',
+  'Cedarwood':'woody','Cedar':'woody','Woody':'woody','Wood':'woody','Sandalwood':'woody','Cypress':'woody','Vetiver':'woody','Patchouli':'woody','Hinoki':'woody','Cashmere Wood':'woody',
+  'Musk':'musk','Clean Musk':'musk','Soft Musk':'musk','Skin Musk':'musk',
+  'Amber':'amber_spice','Ambery':'amber_spice','Ambroxan':'amber_spice','Incense':'amber_spice','Benzoin':'amber_spice','Black Pepper':'amber_spice','Pink Pepper':'amber_spice','Cinnamon':'amber_spice','Cardamom':'amber_spice','Spicy':'amber_spice','Clove':'amber_spice',
   'Raspberry':'fruity'
 };
+/* 지금 향에게 바라는 것 (질문 7) */
+const NEEDS={
+  settle:{t:'편안하게 안착하고 싶어요',d:'흩어진 마음을 한곳에 내려놓기',intent:'keep'},
+  clarity:{t:'머리를 맑게, 집중하고 싶어요',d:'생각을 정리하고 몰입하기',intent:'change'},
+  reflect:{t:'잠시 멈춰 나를 돌아보고 싶어요',d:'혼자만의 조용한 시간',intent:'keep'},
+  sustain:{t:'지금의 열정을 이어가고 싶어요',d:'올라온 에너지를 그대로',intent:'keep'},
+  endure:{t:'끝까지 버텨낼 힘이 필요해요',d:'긴 하루를 마무리할 때까지',intent:'change'},
+  release:{t:'의무감을 내려놓고 웃고 싶어요',d:'가볍고 자유롭게',intent:'change'},
+  fresh:{t:'새로 시작하는 기분이 필요해요',d:'밝고 산뜻한 전환',intent:'change'},
+  breathe:{t:'자연 속에서 숨 고르고 싶어요',d:'정원·숲·꽃의 여유',intent:'keep'}
+};
+/* 주로 쓰는 때 (질문 8) */
+const USE_TIMES={
+  morning:{t:'아침·외출 전',d:'하루를 여는 첫 향'},
+  work:{t:'일하거나 공부할 때',d:'책상 앞, 회의 전'},
+  evening:{t:'하루를 마무리하는 저녁',d:'퇴근길, 저녁 시간'},
+  night:{t:'잠들기 전·나만의 공간',d:'방, 침구 주변'},
+  gift:{t:'소중한 사람에게 선물',d:'마음을 전하는 향'}
+};
+const SIZES=[{ml:10,won:32000},{ml:30,won:58000},{ml:50,won:90000}];
 const SCENTS_ALL=[
-  {code:'AnnE',collection:'STATE ARCHIVE',mood:'gentle-balance',top:['Lemon','Yuzu','Grapefruit'],middle:['Lavender','Jasmine'],base:['Cedarwood','Musk'],use:'균형감 있는 하루를 위한 향',color:'#a85560',keywords:['균형','안정','산뜻'],
-   eq:{valence:88,arousal:72,stress:25,engagement:85,relaxation:65,interest:90},
-   guide:'외출 전 목선·소매에 각 1회. 시트러스로 시작해 우디·머스크로 잔잔하게 남습니다.'},
-  {code:'Foggy Study',collection:'STATE ARCHIVE',mood:'calm-focus',top:['Orange','Rosemary','Black Pepper'],middle:['Jasmine','Rose'],base:['Woody','Musk','Amber'],use:'생각을 정리하고 싶은 순간의 향',color:'#2b5c8a',keywords:['몰입','정돈','지적'],
-   eq:{valence:50,arousal:78,stress:22,engagement:92,relaxation:28,interest:95},
-   guide:'작업을 시작하기 전 손목에 1회. 로즈마리·후추의 첫인상 뒤로 앰버 우디가 오래 머뭅니다.'},
-  {code:'Who am I',collection:'STATE ARCHIVE',mood:'introspective',top:['Bergamot','Pine','Aqua'],middle:['Incense','Cedarwood','Clary Sage'],base:['Ambroxan','Sandalwood','Musk'],use:'혼자만의 고요한 시간을 위한 향',color:'#5a4a8a',keywords:['내면','사색','고요'],
-   eq:{valence:8,arousal:18,stress:92,engagement:15,relaxation:10,interest:12},
-   guide:'혼자 있는 공간에 2~3회 공간 분사. 인센스와 샌달우드가 차분한 분위기를 만듭니다.'},
-  {code:'Red Tara',collection:'STATE ARCHIVE',mood:'recovery',top:['Pink Pepper','Raspberry'],middle:['Rose','Neroli','Cinnamon'],base:['Patchouli','Benzoin','Incense'],use:'하루를 따뜻하게 마무리하는 향',color:'#a03a3a',keywords:['전환','따뜻함','존재감'],
-   eq:{valence:72,arousal:85,stress:78,engagement:82,relaxation:18,interest:88},
-   guide:'저녁 마무리 시간에 가슴 쪽 1회. 로즈·시나몬 뒤로 벤조인의 따뜻한 잔향이 남습니다.'},
-  {code:'The Great',collection:'STATE ARCHIVE',mood:'lifted-energy',top:['Orange','Bergamot','Elemi'],middle:['Petitgrain','Peppermint','Rosemary'],base:['Woody','Vetiver','Amber'],use:'활기찬 시작을 위한 향',color:'#2a6040',keywords:['활력','확장','방향'],
-   eq:{valence:75,arousal:88,stress:85,engagement:40,relaxation:15,interest:82},
-   guide:'아침 손목에 1회 뿌리고 자연건조. 오렌지·페퍼민트의 밝은 첫인상이 특징입니다.'},
-  {code:'말괄량이',collection:'STATE ARCHIVE',mood:'playful-reset',top:['Sweet Orange','Yuzu','Pink Pepper'],middle:['Magnolia','Jasmine'],base:['Cedarwood','Amber'],use:'가볍게 기분을 바꾸고 싶을 때의 향',color:'#4a8a6a',keywords:['리프레시','경쾌','전환'],
-   eq:{valence:90,arousal:80,stress:12,engagement:35,relaxation:78,interest:92},
-   guide:'언제 어디서나 옷깃·가방에 1회. 유자와 매그놀리아의 경쾌한 인상이 특징입니다.'},
-  {code:'Secret Garden',collection:"Nature's Breath",mood:'garden-walk',top:['Green Leaves','Citrus'],middle:['Narcissus','White Floral'],base:['Soft Musk','Wood'],use:'정원을 산책하는 듯한 산뜻한 향',color:'#5f8a5a',keywords:['산뜻','플로럴','정원'],
-   eq:{valence:85,arousal:50,stress:18,engagement:40,relaxation:85,interest:70},
-   guide:'산책이나 외출 전 손목·목선에 1회. 초록 잎과 수선화가 부드럽게 이어집니다.'},
-  {code:'Violet Hill',collection:"Nature's Breath",mood:'quiet-meditation',top:['Bergamot','Violet Leaf'],middle:['Violet','Lavender'],base:['Musk','Cedar'],use:'조용히 생각을 내려놓는 시간의 향',color:'#6a5a8a',keywords:['고요','명상','파우더리'],
-   eq:{valence:40,arousal:22,stress:75,engagement:30,relaxation:30,interest:28},
-   guide:'쉬는 시간이나 잠들기 전 공간에 1~2회. 바이올렛·라벤더가 부드럽게 퍼집니다.'},
-  {code:'Sunlit Window',collection:"Nature's Breath",mood:'bright-start',top:['Lemon','Orange'],middle:['Neroli','Petitgrain'],base:['Clean Musk','Amber'],use:'햇살이 드는 창가 같은 밝은 향',color:'#b8903a',keywords:['밝음','시작','시트러스'],
-   eq:{valence:90,arousal:90,stress:20,engagement:70,relaxation:40,interest:88},
-   guide:'아침이나 오후 기분 전환이 필요할 때 손목에 1회. 레몬·네롤리가 밝게 시작합니다. 룸스프레이로도 있습니다.'},
-  {code:'Urban Forest',collection:"Nature's Breath",mood:'forest-comfort',top:['Pine','Cardamom'],middle:['Cypress','Cedar'],base:['Vetiver','Amber'],use:'도심 속 숲 같은 차분한 향',color:'#3b6a52',keywords:['숲','차분','우디'],
-   eq:{valence:55,arousal:35,stress:60,engagement:80,relaxation:40,interest:40},
-   guide:'업무 공간이나 거실에 1~2회. 파인·사이프러스가 숲 같은 인상을 줍니다. 디퓨저 오브제로도 있습니다.'},
-  {code:'제인',collection:'SHIFTI',status:'pending',top:[],middle:[],base:[],use:'정보 준비 중',color:'#888',keywords:[],eq:{valence:50,arousal:50,stress:50,engagement:50,relaxation:50,interest:50},guide:''},
-  {code:'뉴리프',collection:'SHIFTI',status:'pending',top:[],middle:[],base:[],use:'새로운 시작을 응원하는 향 (정보 준비 중)',color:'#888',keywords:[],eq:{valence:50,arousal:50,stress:50,engagement:50,relaxation:50,interest:50},guide:''}
-].map(s=>({status:'active',...s,notes:[s.top.join(', '),s.middle.join(', '),s.base.join(', ')].filter(Boolean).join(' · ')}));
-/* 추천 대상: 정보가 확정된 향만 */
+  {code:'AnnE',ko:'앤',collection:'STATE ARCHIVE',moment:'Ideal Balanced Imagination',momentKo:'편안하게 안착하고 싶은 순간',
+   top:['Lemon','Yuzu','Grapefruit'],middle:['Lavender','Jasmine'],base:['Cedarwood','Musk'],
+   use:'흩어진 마음이 제자리를 찾도록 균형을 잡아 주는 향',color:'#a85560',keywords:['균형','안착','산뜻'],
+   anchor:{v:58,a:50,s:45},needs:{settle:1,breathe:.4,clarity:.3,fresh:.3},ctx:{morning:.9,work:.7,evening:.5,night:.3,gift:.7},
+   guide:'외출 전 목선과 손목에 한 번씩 뿌려 주세요. 시트러스로 시작해 라벤더·재스민을 지나 시더우드·머스크로 잔잔하게 남습니다.'},
+  {code:'Foggy Study',ko:'포기스터디',collection:'STATE ARCHIVE',moment:'Cognitive Clarity',momentKo:'집중이 필요한 순간',
+   top:['Orange','Rosemary','Black Pepper'],middle:['Jasmine','Rose'],base:['Woody','Musk','Amber'],
+   use:'안개 낀 생각을 걷어 내고 한 가지에 머무르게 하는 향',color:'#2b5c8a',keywords:['몰입','정돈','선명'],
+   anchor:{v:50,a:42,s:52},needs:{clarity:1,sustain:.4,settle:.3},ctx:{work:1,morning:.6,evening:.3,night:.1,gift:.4},
+   guide:'일이나 공부를 시작하기 전 손목에 한 번 뿌려 주세요. 로즈마리·블랙페퍼의 첫인상 뒤로 앰버 우디가 오래 머뭅니다.'},
+  {code:'Who am I',ko:'후엠아이',collection:'STATE ARCHIVE',moment:'Emotional Collapse',momentKo:'멈추고 자신을 돌아보는 순간',
+   top:['Bergamot','Pine','Aqua'],middle:['Incense','Cedarwood','Clary Sage'],base:['Ambroxan','Sandalwood','Musk'],
+   use:'무너진 듯한 마음 곁에 조용히 머물며 나를 돌아보게 하는 향',color:'#5a4a8a',keywords:['내면','사색','고요'],
+   anchor:{v:25,a:25,s:70},needs:{reflect:1,settle:.3,breathe:.2},ctx:{night:1,evening:.8,work:.1,morning:.1,gift:.3},
+   guide:'혼자 있는 공간에서 손목이나 공기 중에 가볍게 뿌려 주세요. 인센스와 샌달우드가 차분한 분위기를 만듭니다.'},
+  {code:'The Great',ko:'더그레잇',collection:'STATE ARCHIVE',moment:'Hyper-Aroused Isolation',momentKo:'욕망과 열정을 이어가는 순간',
+   top:['Orange','Aqua','Bergamot','Elemi'],middle:['Petitgrain','Peppermint','Rosemary'],base:['Woody','Vetiver','Amber'],
+   use:'한껏 올라온 열정을 흩트리지 않고 이어 가게 하는 향',color:'#2a6040',keywords:['열정','확장','지속'],
+   anchor:{v:66,a:80,s:55},needs:{sustain:1,clarity:.4,fresh:.3},ctx:{morning:1,work:.7,evening:.4,night:.1,gift:.5},
+   guide:'아침에 손목에 한 번 뿌리고 자연스럽게 마르게 두세요. 오렌지·페퍼민트의 밝은 첫인상 뒤로 베티버가 남습니다.'},
+  {code:'Red Tara',ko:'레드타라',collection:'STATE ARCHIVE',moment:'Survival Energy',momentKo:'버텨낼 에너지가 필요한 순간',
+   top:['Pink Pepper','Raspberry'],middle:['Rose','Neroli','Cinnamon'],base:['Patchouli','Benzoin','Incense'],
+   use:'지친 하루 끝에서 다시 일어설 온기를 건네는 향',color:'#a03a3a',keywords:['온기','존재감','버팀'],
+   anchor:{v:35,a:38,s:75},needs:{endure:1,sustain:.3,reflect:.2},ctx:{evening:1,work:.5,morning:.4,night:.3,gift:.5},
+   guide:'힘을 내야 하는 오후나 저녁, 가슴 쪽에 한 번 뿌려 주세요. 로즈·시나몬 뒤로 벤조인의 따뜻한 잔향이 남습니다.'},
+  {code:'말괄량이',ko:'말괄량이',collection:'STATE ARCHIVE',moment:'Free Emission',momentKo:'의무감에서 벗어나 웃는 순간',
+   top:['Sweet Orange','Yuzu','Pink Pepper'],middle:['Magnolia','Jasmine'],base:['Cedarwood','Amber'],
+   use:'해야 할 일을 잠시 내려놓고 가볍게 웃게 하는 향',color:'#4a8a6a',keywords:['자유','경쾌','웃음'],
+   anchor:{v:55,a:62,s:58},needs:{release:1,fresh:.5,sustain:.2},ctx:{morning:.8,evening:.7,work:.3,night:.2,gift:.8},
+   guide:'기분을 바꾸고 싶을 때 옷깃이나 가방에 한 번 뿌려 주세요. 유자와 매그놀리아의 경쾌한 인상이 특징입니다.'},
+  {code:'Jane',ko:'제인',collection:'New Release',moment:'Clear Breath',momentKo:'맑게 숨을 고르고 싶은 순간',est:true,
+   top:['Yuzu','Bergamot','Aqua'],middle:['Violet Leaf','Lotus'],base:['Musk','Ambery'],
+   use:'유자와 물빛 노트로 맑게 숨을 고르게 하는 향',color:'#3f7f86',keywords:['맑음','투명','여유'],
+   anchor:{v:55,a:42,s:45},needs:{breathe:1,settle:.75,fresh:.4},ctx:{morning:.7,work:.6,evening:.6,night:.4,gift:.6},
+   guide:'손목과 귀 뒤에 한 번씩 가볍게 뿌려 주세요. 유자·아쿠아로 맑게 시작해 로터스와 머스크로 부드럽게 남습니다.'},
+  {code:'New Leaf',ko:'뉴리프',collection:'New Release',moment:'New Beginning',momentKo:'새 잎처럼 다시 시작하는 순간',est:true,
+   top:['Lemon','Bergamot','Fennel'],middle:['Jasmine','Rose','Aromatic'],base:['Woody','Musk','Amber'],
+   use:'새로운 시작을 응원하는 화이트티 머스크 향',color:'#5f6e30',keywords:['시작','산뜻','새 잎'],
+   anchor:{v:60,a:60,s:40},needs:{fresh:.9,clarity:.4,sustain:.3,release:.3},ctx:{morning:1,work:.6,evening:.3,night:.1,gift:.7},
+   guide:'새로운 일을 시작하는 아침, 손목에 한 번 뿌려 주세요. 레몬·펜넬의 산뜻함 뒤로 재스민과 머스크가 이어집니다.'},
+  {code:'Secret Garden',ko:'시크릿가든',collection:"Nature's Breath",moment:'Poetic Narcissus',momentKo:'숨겨진 감각을 깨우고 싶은 순간',
+   top:['Spicy'],middle:['Narcissus'],base:['Musk'],
+   use:'숨겨진 감각과 자아를 깨우는 수선화 향',color:'#5f8a5a',keywords:['정원','감각','플로럴'],
+   anchor:{v:58,a:55,s:45},needs:{breathe:.85,release:.8,fresh:.5,reflect:.4},ctx:{morning:.7,evening:.6,work:.4,night:.3,gift:.8},
+   guide:'산책이나 외출 전 손목과 목선에 한 번 뿌려 주세요. 스파이시한 첫인상 뒤로 수선화와 머스크가 이어집니다.'},
+  {code:'Violet Hill',ko:'바이올릿힐',collection:"Nature's Breath",moment:'Purple Mallow',momentKo:'조용히 마음을 내려놓는 순간',est:true,
+   top:['Mandarin'],middle:['Mimosa'],base:['Violet Leaf'],
+   use:'보랏빛 언덕처럼 부드럽게 마음을 내려놓게 하는 향',color:'#6a5a8a',keywords:['고요','부드러움','파우더리'],
+   anchor:{v:48,a:28,s:52},needs:{breathe:1,reflect:.6,settle:.6},ctx:{night:1,evening:.8,morning:.3,work:.3,gift:.6},
+   guide:'쉬는 시간이나 잠들기 전, 손목이나 공기 중에 한두 번 뿌려 주세요. 만다린으로 시작해 미모사가 부드럽게 퍼집니다.'},
+  {code:'Sunlit Window',ko:'선릿윈도우',collection:"Nature's Breath",moment:'Yellow Achillea',momentKo:'햇살 드는 창가처럼 밝아지고 싶은 순간',est:true,
+   top:['Green'],middle:['Muguet'],base:['Hinoki'],
+   use:'햇살이 드는 창가처럼 밝고 깨끗한 향',color:'#b8903a',keywords:['햇살','깨끗함','시작'],
+   anchor:{v:60,a:52,s:45},needs:{fresh:1,breathe:.85,release:.5,settle:.3},ctx:{morning:1,work:.6,evening:.3,night:.1,gift:.7},
+   guide:'아침이나 오후, 기분을 밝히고 싶을 때 손목에 한 번 뿌려 주세요. 그린과 은방울꽃으로 시작해 히노키로 남습니다. 룸스프레이로도 있습니다.'},
+  {code:'Urban Forest',ko:'어반포레스트',collection:"Nature's Breath",moment:'Gloam Wood',momentKo:'도시 속에서 숲의 온기가 필요한 순간',est:true,
+   top:['Clove'],middle:['Jasmine'],base:['Sandalwood'],
+   use:'해 질 녘 도시 숲처럼 따뜻하고 차분한 우디 향',color:'#3b6a52',keywords:['숲','온기','우디'],
+   anchor:{v:45,a:40,s:58},needs:{breathe:.9,endure:.7,clarity:.6,settle:.5},ctx:{work:.9,evening:.7,night:.5,morning:.4,gift:.5},
+   guide:'일하는 공간이나 저녁 시간, 손목에 한 번 뿌려 주세요. 정향의 따뜻한 첫인상 뒤로 재스민과 샌달우드가 남습니다.'},
+  {code:'Arirang',ko:'아리랑',collection:'GAT by SHIFTI',moment:'Lotus Serenity',momentKo:'아린 마음을 품고 함께 살아가는 순간',
+   top:['Angelica','Thyme','Soft Lavender'],middle:['Lotus','Magnolia','Iris'],base:['Skin Musk','Cashmere Wood','Cedarwood'],
+   use:'아린 마음을 품고 함께 살아가는 마음을 담은 갓 캡 시그니처 향',color:'#7a3b4f',keywords:['연꽃','품격','한국'],
+   anchor:{v:42,a:35,s:60},needs:{reflect:.85,settle:.8,breathe:.4,endure:.4},ctx:{gift:1,evening:.7,night:.5,morning:.5,work:.3},
+   guide:'마음을 가다듬고 싶을 때 손목과 목선에 한 번씩 뿌려 주세요. 안젤리카·타임으로 시작해 로터스·아이리스를 지나 캐시미어 우드로 남습니다.'}
+].map(s=>{
+  const n=s.needs||{},A=s.anchor||{v:50,a:50,s:50};
+  /* 화면·공유 카드가 쓰는 6D 값은 상태 좌표에서 만든다 */
+  const eq={valence:A.v,arousal:A.a,stress:A.s,engagement:Math.round((A.a+(n.clarity||0)*100)/2),relaxation:100-A.s,interest:Math.round((A.v+A.a)/2)};
+  return {status:'active',...s,eq,notes:[s.top.join(', '),s.middle.join(', '),s.base.join(', ')].filter(Boolean).join(' · ')};
+});
+/* 추천 대상: active 전체 (v15: 13향) */
 const SCENTS=SCENTS_ALL.filter(s=>s.status==='active');
 /* 노트 → 향 계열 분포 (탑 30% · 미들 40% · 베이스 30%, 층 안에서는 균등) */
 function scentFamilyProfile(s){
@@ -1982,8 +2048,11 @@ const QS=[
   {id:'mood',type:'scale',q:'지금 기분의 무게감은 어떻습니까?',hint:'감정이 가볍고 활기찬지, 무겁고 가라앉아 있는지 표시하세요.',dim:'→ Mood·Balance 반영',low:'가볍고 활기',high:'무겁게 가라앉음',labels:['가벼움','약간무거움','중간','무거움','매우무거움']},
   {id:'social',type:'scale',q:'다른 사람과 교류할 에너지가 있습니까?',hint:'지금 이 순간 에너지 수준을 평가하세요.',dim:'→ Energy·Balance 반영',low:'전혀 없음',high:'충분히 있음',labels:['없음','부족','보통','충분','넘침']},
   {id:'sensitivity',type:'scale',q:'소리, 빛, 자극에 얼마나 예민하게 반응합니까?',hint:'자극에 대한 반응 역치를 평가하세요.',dim:'→ Stress·Recovery 반영',low:'거의 반응 없음',high:'매우 예민',labels:['둔감','약간','보통','예민','극도예민']},
-  {id:'intention',type:'semantic',q:'향을 통해 지금 무엇을 원하십니까?',hint:'현재 상태를 바꿀지 유지할지 선택합니다.',dim:'→ 목표 감정 상태·개입 방향 결정',
-   options:[{val:'change',ico:'',t:'전환이 필요합니다',d:'현재 감정에서 벗어나 새로운 상태로'},{val:'keep',ico:'',t:'지금을 유지합니다',d:'현재 컨디션을 깊고 안정적으로 유지'}]},
+  /* v15: '전환/유지' 대신 SHIFTI 향이 담은 순간(리플렛 감정 키워드) 중에서 고른다 */
+  {id:'need',type:'semantic',q:'지금, 향에게 무엇을 바라시나요?',hint:'가장 가까운 순간 하나를 골라 주세요. 추천에서 가장 크게 반영됩니다.',dim:'→ 향이 담은 순간과 맞춤',
+   options:Object.entries(NEEDS).map(([val,o])=>({val,ico:'',t:o.t,d:o.d}))},
+  {id:'useTime',type:'semantic',q:'이 향을 주로 언제 쓰실 건가요?',hint:'쓰는 때에 따라 어울리는 향이 달라집니다.',dim:'→ 쓰는 때와 맞춤',
+   options:Object.entries(USE_TIMES).map(([val,o])=>({val,ico:'',t:o.t,d:o.d}))},
   {id:'scentFamilies',type:'multi',q:'평소 좋아하는 향 계열을 선택해 주세요.',hint:'최대 3개까지 선택할 수 있습니다. 추천에서 가장 크게 반영됩니다.',dim:'→ 취향 DNA·스탠다드 레시피 40% 핵심 기준',max:3,min:1,
    options:[
     {val:'citrus',ico:'',t:'시트러스',d:'베르가못·유자처럼 밝고 산뜻함'},
@@ -2115,7 +2184,7 @@ function buildCards(){
         }
       }else{
         const isScale=q.type==='scale',val=isScale?Number(btn.dataset.v):btn.dataset.v;
-        S.survey[q.id]=val;if(q.id==='intention')S.intention=val;
+        S.survey[q.id]=val;if(q.id==='need')S.intention=(NEEDS[val]&&NEEDS[val].intent)||'neutral';
         div.querySelectorAll('.sq-opt,.sq-sem-opt').forEach(b=>b.classList.toggle('sel',isScale?Number(b.dataset.v)===val:b.dataset.v===val));
         setTimeout(()=>sqGo(i+1),260);
       }
@@ -2587,99 +2656,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 
 
-  const PRODUCT_META = [
-    {
-      code:'AnnE',
-      narrative:'균형형 안정',
-      eq:{valence:88, arousal:72, stressLoad:25, focus:85, relaxation:65, curiosity:90},
-      profile:{ideal:['stabilize','work','daily'], avoidWhen:['hyper-low-energy']},
-      formatPriority:['perfume','pillow_mist','diffuser'],
-      formatRules:{perfume:1.0,pillow_mist:0.9,diffuser:0.85},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'Foggy Study',
-      narrative:'인지 몰입',
-      eq:{valence:50, arousal:78, stressLoad:22, focus:92, relaxation:28, curiosity:95},
-      profile:{ideal:['focus','work','study'], avoidWhen:['high-contradiction-high-stress']},
-      formatPriority:['perfume','diffuser'],
-      formatRules:{perfume:1.0,diffuser:0.95,pillow_mist:0.4},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'Who am I',
-      narrative:'깊은 내면 리셋',
-      eq:{valence:8, arousal:18, stressLoad:92, focus:15, relaxation:10, curiosity:12},
-      profile:{ideal:['introspective','night','solo'], avoidWhen:['default-auto','uncertain-state']},
-      formatPriority:['diffuser','pillow_mist'],
-      formatRules:{diffuser:1.0,pillow_mist:0.9,perfume:0.3},
-      guardrail:{autoRecommend:false, requireOptIn:true, maxIntensity:'low'}
-    },
-    {
-      code:'The Great',
-      narrative:'확장 에너지',
-      eq:{valence:75, arousal:88, stressLoad:85, focus:40, relaxation:15, curiosity:82},
-      profile:{ideal:['social','drive','outdoor'], avoidWhen:['high-stress-low-confidence']},
-      formatPriority:['perfume'],
-      formatRules:{perfume:1.0,diffuser:0.55,pillow_mist:0.15},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'Red Tara',
-      narrative:'생존 에너지/회복 전환',
-      eq:{valence:72, arousal:85, stressLoad:78, focus:82, relaxation:18, curiosity:88},
-      profile:{ideal:['transition','reboot','evening'], avoidWhen:['sleep-prep']},
-      formatPriority:['perfume','diffuser'],
-      formatRules:{perfume:1.0,diffuser:0.8,pillow_mist:0.2},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'말괄량이',
-      narrative:'밝은 전환',
-      eq:{valence:90, arousal:80, stressLoad:12, focus:35, relaxation:78, curiosity:92},
-      profile:{ideal:['change','refresh','gift'], avoidWhen:['deep-focus-needed']},
-      formatPriority:['perfume','diffuser'],
-      formatRules:{perfume:1.0,diffuser:0.85,pillow_mist:0.4},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'Secret Garden',
-      narrative:'정원 산책 같은 전환',
-      profile:{ideal:['refresh','gift','daily'], avoidWhen:[]},
-      formatPriority:['perfume','diffuser'],
-      formatRules:{perfume:1.0,diffuser:0.85,pillow_mist:0.5},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'Violet Hill',
-      narrative:'고요한 정리',
-      profile:{ideal:['night','solo','introspective'], avoidWhen:[]},
-      formatPriority:['diffuser','pillow_mist','perfume'],
-      formatRules:{diffuser:1.0,pillow_mist:0.95,perfume:0.8},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'Sunlit Window',
-      narrative:'햇살 같은 시작',
-      profile:{ideal:['change','social','morning'], avoidWhen:['sleep-prep']},
-      formatPriority:['perfume','diffuser'],
-      formatRules:{perfume:1.0,diffuser:0.9,pillow_mist:0.2},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    },
-    {
-      code:'Urban Forest',
-      narrative:'숲속 같은 안정',
-      profile:{ideal:['work','stabilize'], avoidWhen:[]},
-      formatPriority:['perfume','diffuser'],
-      formatRules:{perfume:1.0,diffuser:1.0,pillow_mist:0.4},
-      guardrail:{autoRecommend:true, maxIntensity:'medium'}
-    }
-  ];
-  // v12: 6D 값은 SCENTS 한 곳에서 관리한다 (stress→stressLoad, engagement→focus, interest→curiosity)
+  /* v15: 제품 메타는 SCENTS(13향) 한 곳에서 만든다. 모두 향수(EDP) 10·30·50ml. */
   const toCanon = e => ({valence:e.valence, arousal:e.arousal, stressLoad:e.stress, focus:e.engagement, relaxation:e.relaxation, curiosity:e.interest});
-  const MEDISCENT_PRODUCTS = PRODUCT_META
-    .filter(m => SCENT_LIST.some(s => s.code === m.code))
-    .map(m => ({...m, eq: toCanon(SCENT_LIST.find(s => s.code === m.code).eq)}));
+  const MEDISCENT_PRODUCTS = SCENT_LIST.map(s=>({
+    code:s.code, narrative:s.momentKo||s.use, eq:toCanon(s.eq),
+    profile:{ideal:Object.keys(s.ctx||{}).filter(k=>(s.ctx[k]||0)>=.8), avoidWhen:[]},
+    formatRules:{perfume:1.0, diffuser:.5, pillow_mist:.3},
+    guardrail:{autoRecommend:true, maxIntensity:s.code==='Who am I'?'low':'medium'}
+  }));
 
 
   const PRODUCTS = MEDISCENT_PRODUCTS.map(product => {
@@ -2770,14 +2754,12 @@ document.addEventListener('DOMContentLoaded',()=>{
      4. 문맥 / 개입 정책
   ════════════════════════════════════════════════════════════════ */
   function inferContext(st){
-    const intent = st.intention || st.survey?.intention || 'neutral';
-    const focus=safe(st.scores?.focus), recovery=safe(st.scores?.recovery), energy=safe(st.scores?.energy);
-    let useCase='daily';
-    if(intent==='change' && focus>=65) useCase='work';
-    else if(intent==='change' && recovery<45) useCase='reboot';
-    else if(intent==='keep' && recovery>=60) useCase='night';
-    else if(energy>=75) useCase='social';
-    return { intent, useCase };
+    /* v15: 바라는 순간(need)과 쓰는 때(useTime)를 손님이 직접 고른다 */
+    const need = st.survey?.need || null;
+    const intent = (need && NEEDS[need]?.intent) || st.intention || 'neutral';
+    const useTime = st.survey?.useTime || null;
+    const useCase = useTime==='work'?'work':useTime==='night'?'night':useTime==='gift'?'gift':useTime==='evening'?'reboot':'daily';
+    return { intent, useCase, need, useTime };
   }
   function chooseFormat(p, st8, ctx, unc){
     const sc = { perfume:p.formatRules?.perfume??0.5, pillow_mist:p.formatRules?.pillow_mist??0.5, diffuser:p.formatRules?.diffuser??0.5 };
@@ -2824,24 +2806,23 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(p.profile?.avoidWhen?.includes('default-auto') && ctx.intent!=='keep') s-=25;
     return clamp(s);
   }
-  function skuScore(p, st8){
-    let s=50;
-    // v12: 모든 향이 자기 특징 구간에서 같은 크기(+15)로 보정받는다. (v11은 AnnE가 valence≥55면 +18 → 대부분의 손님이 AnnE로 쏠림)
-    const v=safe(st8.valence), a=safe(st8.arousal), sl=safe(st8.stressLoad), f=safe(st8.focus), r=safe(st8.relaxation);
-    const zone={
-      'AnnE':          v>=55 && sl<40,
-      'Foggy Study':   f>=60 && r<55,
-      '말괄량이':      v<55 && sl<55,
-      'The Great':     a>=65 && sl<60,
-      'Red Tara':      sl>=60 && a>=55,
-      'Secret Garden': r>=60 && v>=55,
-      'Violet Hill':   sl>=60 && a<45,
-      'Sunlit Window': v<55 && a<55,
-      'Urban Forest':  f>=55 && r<55 && a<60
-    };
-    if(zone[p.code]) s+=15;
-    if(p.code==='Who am I') s-=20;
-    return clamp(s);
+  /* v15 상태 지도: 손님의 (마음 밝기 v, 에너지 a, 긴장 s)와 향의 상태 좌표(anchor) 사이 거리 → 0~100 */
+  function stateMapFit(p, st8){
+    const s=DISPLAY_BY_CODE[p.code]||{}, A=s.anchor||{v:50,a:50,s:50};
+    const dv=safe(st8.valence)-A.v, da=safe(st8.arousal)-A.a, ds=safe(st8.stressLoad)-A.s;
+    return clamp(100-Math.sqrt(dv*dv+da*da+ds*ds)*1.15);
+  }
+  /* 바라는 순간(need) 적합도: 향마다 정한 needs 값. 고르지 않았으면 중립 50 */
+  function needFit(p, ctx){
+    if(!ctx.need) return 50;
+    const s=DISPLAY_BY_CODE[p.code]||{};
+    return clamp(((s.needs||{})[ctx.need]||0)*100);
+  }
+  /* 쓰는 때 적합도 */
+  function timeFit(p, ctx){
+    if(!ctx.useTime) return 55;
+    const s=DISPLAY_BY_CODE[p.code]||{};
+    return clamp(((s.ctx||{})[ctx.useTime]??.4)*100);
   }
   function cosineW(a,b){
     const W={valence:2.0,arousal:1.6,stressLoad:1.9,focus:1.6,relaxation:1.7,curiosity:1.2};
@@ -2851,11 +2832,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function guardrailPenalty(p, state, unc, ctx){
     let pen=0;
-    if(p.code==='Who am I'   && (unc>45 || ctx.intent==='change')) pen+=45;
-    if(p.code==='The Great'  && state.stressLoad>75 && unc>45)     pen+=30;
-    if(p.code==='Red Tara'   && ctx.useCase==='night')             pen+=20;
-    if(p.code==='말괄량이'   && state.focus>80 && ctx.useCase==='work') pen+=15;
-    if(p.code==='Sunlit Window' && ctx.useCase==='night')            pen+=15;
+    /* 후엠아이(깊은 내면)는 '돌아보기'를 고르지 않은 손님에게 먼저 내밀지 않는다 */
+    if(p.code==='Who am I'   && ctx.need!=='reflect' && (unc>45 || ctx.intent==='change')) pen+=18;
+    if(p.code==='The Great'  && state.stressLoad>75 && unc>45 && ctx.need!=='sustain') pen+=12;
     return pen;
   }
 
@@ -2863,21 +2842,13 @@ document.addEventListener('DOMContentLoaded',()=>{
      6. 메인 엔진
   ════════════════════════════════════════════════════════════════ */
   function makeCopy(p, state, ctx, unc){
-    const u = unc>60 ? '측정 신뢰도가 낮아 보수적으로 추천합니다.' : '현재 상태와 가장 가까운 향 반응 프로파일입니다.';
-    const common = `Valence ${state.valence} · Arousal ${state.arousal} · Stress ${state.stressLoad} · Relaxation ${state.relaxation}. ${u}`;
-    const map = {
-      'AnnE':`균형감 있는 인상이 어울리는 상태입니다. ${common}`,
-      'Foggy Study':`생각을 정리하는 시간이 어울리는 상태입니다. ${common}`,
-      'Who am I':`내면 정리용 옵션입니다. 자동 추천보다는 명시적 선택일 때 적합합니다. ${common}`,
-      'The Great':`활기찬 인상이 어울리지만 강도는 가볍게 시작하길 권합니다. ${common}`,
-      'Red Tara':`따뜻한 전환이 어울리는 상태입니다. ${common}`,
-      '말괄량이':`밝고 경쾌한 인상이 어울리는 상태입니다. ${common}`,
-      'Secret Garden':`산뜻한 플로럴로 가볍게 분위기를 바꾸기 좋은 상태입니다. ${common}`,
-      'Violet Hill':`조용히 머무는 시간이 어울리는 상태입니다. ${common}`,
-      'Sunlit Window':`밝은 시트러스로 시작하기 좋은 상태입니다. ${common}`,
-      'Urban Forest':`차분한 우디 계열이 어울리는 상태입니다. ${common}`
-    };
-    return map[p.code] || common;
+    /* v15: 향마다 문장을 따로 적지 않고, 향이 담은 순간(momentKo)으로 설명한다 */
+    const s = DISPLAY_BY_CODE[p.code] || {};
+    const u = unc>60 ? ' 답변이 서로 달라 가볍게 시향해 보시길 권합니다.' : '';
+    const need = ctx.need && NEEDS[ctx.need] ? ` '${NEEDS[ctx.need].t}'라고 답하셨어요.` : '';
+    const nm = s.ko||p.code, last = nm.charCodeAt(nm.length-1);
+    const eun = (last>=0xAC00&&last<=0xD7A3) ? (((last-0xAC00)%28)?'은':'는') : '은(는)';
+    return `${nm}${eun} ${s.momentKo||'오늘'}을 담은 향입니다.${need}${u}`;
   }
 
   function computeDynamicWeights(st,states,rel,contradiction,hist){
@@ -2922,17 +2893,18 @@ document.addEventListener('DOMContentLoaded',()=>{
     const personalizedRecipe=buildPersonalizedRecipe(standardRecipe,finalState,ctx);
     st.preferenceProfile=preferenceProfile;st.standardRecipe=standardRecipe;st.personalizedRecipe=personalizedRecipe;
 
+    /* v15 점수 = 바라는 순간 34% + 향 취향 30% + 상태 지도 18% + 쓰는 때 12% + 지난 기록 6% − 감점 */
     const ranked=PRODUCTS.map(p=>{
-      const stateFit=cosineW(finalState,p.eq);
+      const nf=needFit(p,ctx);
       const preferenceFit=familyCosine(personalizedRecipe.familyWeights,PRODUCT_SCENT_PROFILES[p.code]||{});
+      const stateFit=stateMapFit(p,finalState);
+      const c=timeFit(p,ctx);
       const h=historyScore(p.code,hist);
       const pr=preferenceScore(p.code,hist);
-      const c=contextScore(p,ctx);
-      const k=skuScore(p,finalState);
       const prefHistory=(h+pr)/2;
-      const pen=guardrailPenalty(p,finalState,uncertainty,ctx)+avoidPenalty(preferenceProfile,p.code);
-      const final=clamp(preferenceFit*.40+stateFit*.30+prefHistory*.10+c*.10+k*.10-pen,0,100);
-      return {product:p,stateFit:Math.round(stateFit),preferenceFit:Math.round(preferenceFit),history:Math.round(h),preference:Math.round(pr),context:Math.round(c),sku:Math.round(k),penalty:Math.round(pen),final};
+      const pen=guardrailPenalty(p,finalState,uncertainty,ctx)+avoidPenalty(preferenceProfile,p.code)*.5;
+      const final=clamp(nf*.34+preferenceFit*.30+stateFit*.18+c*.12+prefHistory*.06-pen,0,100);
+      return {product:p,needFit:Math.round(nf),stateFit:Math.round(stateFit),preferenceFit:Math.round(preferenceFit),history:Math.round(h),preference:Math.round(pr),context:Math.round(c),penalty:Math.round(pen),final:Math.round(final)};
     }).sort((a,b)=>b.final-a.final);
 
     /* v13: 비선호 계열 하드 필터. 비선호 계열 노트 비중이 15%를 넘는 향은 순위 뒤로 보낸다.
@@ -2956,13 +2928,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(intervention.stage==='HOLD'||uncertainty>=65)intensity=stepDown[intensity]||intensity;
 
     st.primary=primary;st.alts=[secondary];st.avoid=avoid;st.matchScore=ranked[0].final;
-    st.matchReason=[`Preference fit ${ranked[0].preferenceFit}`,`State fit ${ranked[0].stateFit}`,`History ${ranked[0].history}`,`Context ${ranked[0].context}`,contradiction>35?`Contradiction ${contradiction}`:null].filter(Boolean).join(' · ');
+    st.matchReason=[`Need fit ${ranked[0].needFit}`,`Preference fit ${ranked[0].preferenceFit}`,`State map ${ranked[0].stateFit}`,`Use time ${ranked[0].context}`,contradiction>35?`Contradiction ${contradiction}`:null].filter(Boolean).join(' · ');
     st.engine={canonicalState:finalState,modalityWeights:dynamic.normalized,weightComponents:dynamic,reliability:rel,contradiction,uncertainty,ranked,context:ctx,preferenceProfile,standardRecipe,personalizedRecipe,
       axisSources:{survey:surveyAxes,bio:st.bio?{stress:st.bio.stress,balance:st.bio.balance,energy:st.bio.energy,focus:st.bio.focus,mood:st.bio.mood,recovery:st.bio.recovery}:null},
       intervention:{...intervention,primary:primary.code,secondary:secondary.code,avoid:avoid.code,format,intensity,remeasureIn:remeasureMinutes(format,uncertainty),duration:format==='diffuser'?'15-20min':format==='pillow_mist'?'10min before sleep':'1-2 spray'}};
     const nm=noteMatch(primary.code,preferenceProfile.selected);
     st.engine.noteMatch=nm;
-    st.copy=makeCopy(primary,finalState,ctx,uncertainty)+` 선호 향 계열 적합도 ${ranked[0].preferenceFit}점을 우선 반영했습니다.`+
+    st.copy=makeCopy(primary,finalState,ctx,uncertainty)+
       (nm.notes.length?` 선택하신 ${nm.families.map(f=>FAMILY_LABELS[f]||f).join('·')} 취향과 겹치는 실제 노트: ${nm.notes.join(', ')}.`:'');
     /* v13: 비선호 계열이 조금이라도 들어 있으면 숨기지 않고 알린다. */
     const avoidIn=(preferenceProfile.avoid||[]).filter(k=>safe((PRODUCT_SCENT_PROFILES[primary.code]||{})[k])>0);
@@ -3343,9 +3315,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   const FAM={citrus:'시트러스',green:'그린·허브',floral:'플로럴',woody:'우디',musk:'머스크',powdery:'파우더리',amber_spice:'앰버·스파이스',fruity:'프루티'};
 
   /* 결과 색면: 색면 값과 그 위 글자색 (디자인 방향서 2-3). 말괄량이·Secret Garden 은 흰 글자 AA 를 위해 어둡게 보정, Sunlit Window 는 진한 글자 */
-  const SCENT_FACE={'AnnE':['#a85560','#FFFFFF'],'Foggy Study':['#2b5c8a','#FFFFFF'],'Who am I':['#5a4a8a','#FFFFFF'],'Red Tara':['#a03a3a','#FFFFFF'],'The Great':['#2a6040','#FFFFFF'],'말괄량이':['#437a5e','#FFFFFF'],'Secret Garden':['#51754e','#FFFFFF'],'Violet Hill':['#6a5a8a','#FFFFFF'],'Sunlit Window':['#b8903a','#1B221D'],'Urban Forest':['#3b6a52','#FFFFFF']};
+  const SCENT_FACE={'AnnE':['#a85560','#FFFFFF'],'Foggy Study':['#2b5c8a','#FFFFFF'],'Who am I':['#5a4a8a','#FFFFFF'],'Red Tara':['#a03a3a','#FFFFFF'],'The Great':['#2a6040','#FFFFFF'],'말괄량이':['#437a5e','#FFFFFF'],'Secret Garden':['#51754e','#FFFFFF'],'Violet Hill':['#6a5a8a','#FFFFFF'],'Sunlit Window':['#b8903a','#1B221D'],'Urban Forest':['#3b6a52','#FFFFFF'],'Jane':['#3f7f86','#FFFFFF'],'New Leaf':['#5f6e30','#FFFFFF'],'Arirang':['#7a3b4f','#FFFFFF']};
   const face=code=>{const f=SCENT_FACE[code];return f?{bg:f[0],on:f[1]}:{bg:'#365149',on:'#FFFFFF'};};
-  const NOTE_KO={'Lemon':'레몬','Yuzu':'유자','Grapefruit':'자몽','Orange':'오렌지','Sweet Orange':'스위트 오렌지','Bergamot':'베르가못','Citrus':'시트러스','Elemi':'엘레미','Lavender':'라벤더','Rosemary':'로즈마리','Peppermint':'페퍼민트','Petitgrain':'쁘띠그레인','Clary Sage':'클라리 세이지','Pine':'파인','Green Leaves':'그린 리브스','Violet Leaf':'바이올렛 리프','Aqua':'아쿠아','Jasmine':'재스민','Rose':'로즈','Neroli':'네롤리','Magnolia':'매그놀리아','Narcissus':'나르시서스','White Floral':'화이트 플로럴','Violet':'바이올렛','Cedarwood':'시더우드','Cedar':'시더','Woody':'우디','Wood':'우드','Sandalwood':'샌달우드','Cypress':'사이프러스','Vetiver':'베티버','Patchouli':'패출리','Musk':'머스크','Clean Musk':'클린 머스크','Soft Musk':'소프트 머스크','Amber':'앰버','Ambroxan':'암브록산','Incense':'인센스','Benzoin':'벤조인','Black Pepper':'블랙 페퍼','Pink Pepper':'핑크 페퍼','Cinnamon':'시나몬','Cardamom':'카다멈','Raspberry':'라즈베리'};
+  const NOTE_KO={'Lemon':'레몬','Yuzu':'유자','Grapefruit':'자몽','Orange':'오렌지','Sweet Orange':'스위트 오렌지','Bergamot':'베르가못','Citrus':'시트러스','Elemi':'엘레미','Lavender':'라벤더','Rosemary':'로즈마리','Peppermint':'페퍼민트','Petitgrain':'쁘띠그레인','Clary Sage':'클라리 세이지','Pine':'파인','Green Leaves':'그린 리브스','Violet Leaf':'바이올렛 리프','Aqua':'아쿠아','Jasmine':'재스민','Rose':'로즈','Neroli':'네롤리','Magnolia':'매그놀리아','Narcissus':'나르시서스','White Floral':'화이트 플로럴','Violet':'바이올렛','Cedarwood':'시더우드','Cedar':'시더','Woody':'우디','Wood':'우드','Sandalwood':'샌달우드','Cypress':'사이프러스','Vetiver':'베티버','Patchouli':'패출리','Musk':'머스크','Clean Musk':'클린 머스크','Soft Musk':'소프트 머스크','Amber':'앰버','Ambroxan':'암브록산','Incense':'인센스','Benzoin':'벤조인','Black Pepper':'블랙 페퍼','Pink Pepper':'핑크 페퍼','Cinnamon':'시나몬','Cardamom':'카다멈','Raspberry':'라즈베리',
+    'Mandarin':'만다린','Soft Lavender':'소프트 라벤더','Green':'그린','Fennel':'펜넬','Aromatic':'아로마틱','Angelica':'안젤리카','Thyme':'타임','Lotus':'로터스','Muguet':'뮤게(은방울꽃)','Iris':'아이리스','Mimosa':'미모사','Hinoki':'히노키','Cashmere Wood':'캐시미어 우드','Skin Musk':'스킨 머스크','Ambery':'앰버리','Spicy':'스파이시','Clove':'정향'};
   const noteKo=n=>NOTE_KO[n]||n;
   const LOGO={white:'data:image/png;base64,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',black:'data:image/png;base64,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'};
   window.SHIFTI_UI={face,noteKo,SCENT_FACE,logo:LOGO};
@@ -3425,7 +3398,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(why)why.innerHTML=`<ul class="why-list">
       <li><span class="why-ico" aria-hidden="true">1</span><div><div class="why-k">향 취향</div><div class="why-v">${prefLine}</div></div></li>
       <li><span class="why-ico" aria-hidden="true">2</span><div><div class="why-k">오늘의 상태</div><div class="why-v">${esc(stateWords(S.scores||{}))}으로 답하셨어요.${S.bio&&S.bio.valid?' 측정한 생체신호도 함께 반영했어요.':''}</div></div></li>
-      <li><span class="why-ico" aria-hidden="true">3</span><div><div class="why-k">향의 인상</div><div class="why-v">${esc(sc.use||'')}${sc.keywords&&sc.keywords.length?` · ${esc(sc.keywords.join(' · '))}`:''}</div></div></li>
+      <li><span class="why-ico" aria-hidden="true">3</span><div><div class="why-k">이 향이 담은 순간</div><div class="why-v"><b>${esc(sc.momentKo||'')}</b>${sc.moment?` <span lang="en">· ${esc(sc.moment)}</span>`:''}${(()=>{const n=S.survey&&S.survey.need;return n&&typeof NEEDS!=='undefined'&&NEEDS[n]?`<br>'${esc(NEEDS[n].t)}'라고 답하셨어요.`:'';})()}<br>${esc(sc.use||'')}${sc.keywords&&sc.keywords.length?` · ${esc(sc.keywords.join(' · '))}`:''}</div></div></li>
+      <li><span class="why-ico" aria-hidden="true">4</span><div><div class="why-k">용량</div><div class="why-v">${esc(sc.collection||'SHIFTI')} · EDP ${typeof SIZES!=='undefined'?SIZES.map(z=>`${z.ml}ml ${z.won.toLocaleString('ko-KR')}원`).join(' · '):'10·30·50ml'}</div></div></li>
     </ul>
     ${sc.guide?`<div class="guide-box"><b>사용 팁</b>${esc(sc.guide)}</div>`:''}
     <p class="disclaimer">본 결과는 향 선택을 돕는 참고 정보입니다. 의학적 진단·치료를 위한 것이 아니며, 향에 대한 느낌은 사람마다 다를 수 있습니다.</p>`;
@@ -3693,14 +3667,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   function wireSurvey(){
     const wrap=$('sqQuestions'),frac=$('sqFrac'),plate=$('sqPlate'),cur=$('sqCur'); if(!wrap)return;
     const idxOf=c=>+String(c.id||'').replace('sqC','');
-    const number=()=>wrap.querySelectorAll('.sq-card').forEach(c=>{if(c.classList.contains('sq-ghost'))return;const i=idxOf(c);if(i>=0&&i<11)c.dataset.n=String(i+1).padStart(2,'0');});
+    const number=()=>wrap.querySelectorAll('.sq-card').forEach(c=>{if(c.classList.contains('sq-ghost'))return;const i=idxOf(c);if(i>=0&&i<QS.length)c.dataset.n=String(i+1).padStart(2,'0');});
     const answered=()=>parseInt((frac&&frac.textContent)||'0',10)||0;
     const sync=()=>{
-      const n=Math.min(11,answered());
+      const n=Math.min(QS.length,answered());
       if(plate)plate.style.setProperty('--n',n);
-      if(typeof S!=='undefined'&&S.page==='survey')document.body.style.setProperty('--sp',(n/11).toFixed(3));
+      if(typeof S!=='undefined'&&S.page==='survey')document.body.style.setProperty('--sp',(n/QS.length).toFixed(3));
       const vis=wrap.querySelector('.sq-card.vis:not(.sq-ghost)'),i=vis?idxOf(vis):0;
-      if(cur)cur.textContent=(i>=11?'11':String(i+1).padStart(2,'0'))+' / 11';
+      if(cur)cur.textContent=(i>=QS.length?String(QS.length):String(i+1).padStart(2,'0'))+' / '+QS.length;
     };
     number();sync();
     if(frac)new MutationObserver(sync).observe(frac,{childList:true,characterData:true,subtree:true});
@@ -3796,7 +3770,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     /* 화면이 바뀐 직후 필요한 상태: 설문 바탕색(--sp)·병 이미지. 전환 콜백 안에서 한 번에 처리한다 */
     const afterState=name=>{
       if(name!=='survey')document.body.style.setProperty('--sp','0');
-      else{const f=$('sqFrac'),n=Math.min(11,parseInt(f&&f.textContent,10)||0);document.body.style.setProperty('--sp',(n/11).toFixed(3));}
+      else{const f=$('sqFrac'),n=Math.min(QS.length,parseInt(f&&f.textContent,10)||0);document.body.style.setProperty('--sp',(n/QS.length).toFixed(3));}
       if(name==='analysis'||name==='report')setBottle();
     };
     window.goPage=function(name){
@@ -3830,7 +3804,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!window.SHIFTI_ASSETS&&!document.querySelector('script[src$="assets.js"]')){const s=document.createElement('script');s.src='assets/assets.js';document.head.appendChild(s);}
   const ASSETS=()=>window.SHIFTI_ASSETS||{bottle:{},photo:{}};
   /* 30ml(넓은 병) / 50ml(길쭉한 병): 크롭 창이 다르다. 향 코드 → 용량 */
-  const FMT={'AnnE':'30','Foggy Study':'30','Who am I':'30','Red Tara':'30','The Great':'30','말괄량이':'30','Secret Garden':'50','Violet Hill':'50','Sunlit Window':'50','Urban Forest':'50'};
+  const FMT={'AnnE':'30','Foggy Study':'30','Who am I':'30','Red Tara':'30','The Great':'30','말괄량이':'30','Secret Garden':'50','Violet Hill':'50','Sunlit Window':'50','Urban Forest':'50','Jane':'30','New Leaf':'30','Arirang':'30'};
   /* 향별 병 합성 보정(어두운 색면에서 유리가 어색할 때): {bb: brightness, bc: contrast} */
   const TUNE={};
   const CROP={'30':{x:210,y:16,w:302,h:600},'50':{x:252,y:102,w:232,h:512}};
@@ -3904,6 +3878,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       const src=bottleSrc(code); if(src){if(img.getAttribute('src')!==src)img.setAttribute('src',src);}else img.removeAttribute('src');
     });
     const gl=$('repGloss'); if(gl)gl.dataset.fmt=FMT[code]||'30';
+    /* v15: 병 사진이 없으면 한글 이름 글자판 */
+    const heroEl=gl&&gl.closest('.rep-hero'),mono=$('repMono'),sc0=scentOf(code);
+    if(heroEl)heroEl.classList.toggle('no-bottle',!bottleSrc(code));
+    if(mono)mono.textContent=(sc0&&sc0.ko)||code;
     /* 노트 주석: 탑(우) · 미들(좌) · 베이스(우) */
     const sc=scentOf(code),host=$('rNotes');
     if(sc&&host){
