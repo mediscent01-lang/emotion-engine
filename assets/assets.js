@@ -11,7 +11,11 @@ window.SHIFTI_ASSETS = {
     'Secret Garden': 'assets/bottle-secret-garden.jpg',
     'Violet Hill': 'assets/bottle-violet-hill.jpg',
     'Sunlit Window': 'assets/bottle-sunlit-window.jpg',
-    'Urban Forest': 'assets/bottle-urban-forest.jpg'
+    'Urban Forest': 'assets/bottle-urban-forest.jpg',
+    /* 제인·뉴리프·아리랑: 전용 누끼가 없어 이름을 지운 30ml 기본 병으로 대체 (2026-12-08) */
+    'Jane': 'assets/bottle-blank-30.jpg',
+    'New Leaf': 'assets/bottle-blank-30.jpg',
+    'Arirang': 'assets/bottle-blank-30.jpg'
   },
   photo: {
     water: 'assets/photo-main_img006.jpg',     /* 물결 유리 + 병 2개, 밝은 아쿠아 */

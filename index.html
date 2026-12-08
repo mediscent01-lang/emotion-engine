@@ -1924,7 +1924,7 @@ function initBioHandler(){
 /* ══ SCENT DATABASE v15 — 13향 (2026-12-08) ══
    노트 출처: STATE ARCHIVE 6향 = 공식몰 상세페이지·향조설명서(OD) / 제인·뉴리프 = 향조설명서(OD) /
              Nature's Breath 4향·아리랑 = 리플렛(20261013_SHIFTI_leaflet_botanical_v2). 정리본: 06_마케팅_영업\…\20261124_SHIFTI_13향_노트정리_비주얼원료.md
-   moment: 리플렛 감정 키워드(STATE ARCHIVE·시크릿가든·아리랑). est:true 인 향은 리플렛 키워드가 없어 노트로 정한 초기값(대표 확인 필요).
+   moment: 리플렛 감정 키워드(STATE ARCHIVE·시크릿가든·아리랑). 제인·뉴리프·Nature's Breath 3향은 리플렛 노트로 정한 문구(2026-12-08 확정).
    anchor{v,a,s}: 이 향이 어울리는 '지금 상태' 좌표 — v 마음 밝기, a 에너지, s 긴장 (0~100).
    needs: '지금 향에게 바라는 것' 8가지와의 적합도(0~1). ctx: 쓰는 때 5가지와의 적합도(0~1).
    status: 'active' 만 추천한다. 13향 모두 active. */
@@ -1989,12 +1989,12 @@ const SCENTS_ALL=[
    use:'해야 할 일을 잠시 내려놓고 가볍게 웃게 하는 향',color:'#4a8a6a',keywords:['자유','경쾌','웃음'],
    anchor:{v:55,a:62,s:58},needs:{release:1,fresh:.5,sustain:.2},ctx:{morning:.8,evening:.7,work:.3,night:.2,gift:.8},
    guide:'기분을 바꾸고 싶을 때 옷깃이나 가방에 한 번 뿌려 주세요. 유자와 매그놀리아의 경쾌한 인상이 특징입니다.'},
-  {code:'Jane',ko:'제인',collection:'New Release',moment:'Clear Breath',momentKo:'맑게 숨을 고르고 싶은 순간',est:true,
+  {code:'Jane',ko:'제인',collection:'New Release',moment:'Clear Breath',momentKo:'맑게 숨을 고르고 싶은 순간',
    top:['Yuzu','Bergamot','Aqua'],middle:['Violet Leaf','Lotus'],base:['Musk','Ambery'],
    use:'유자와 물빛 노트로 맑게 숨을 고르게 하는 향',color:'#3f7f86',keywords:['맑음','투명','여유'],
    anchor:{v:55,a:42,s:45},needs:{breathe:1,settle:.75,fresh:.4},ctx:{morning:.7,work:.6,evening:.6,night:.4,gift:.6},
    guide:'손목과 귀 뒤에 한 번씩 가볍게 뿌려 주세요. 유자·아쿠아로 맑게 시작해 로터스와 머스크로 부드럽게 남습니다.'},
-  {code:'New Leaf',ko:'뉴리프',collection:'New Release',moment:'New Beginning',momentKo:'새 잎처럼 다시 시작하는 순간',est:true,
+  {code:'New Leaf',ko:'뉴리프',collection:'New Release',moment:'New Beginning',momentKo:'새 잎처럼 다시 시작하는 순간',
    top:['Lemon','Bergamot','Fennel'],middle:['Jasmine','Rose','Aromatic'],base:['Woody','Musk','Amber'],
    use:'새로운 시작을 응원하는 화이트티 머스크 향',color:'#5f6e30',keywords:['시작','산뜻','새 잎'],
    anchor:{v:60,a:60,s:40},needs:{fresh:.9,clarity:.4,sustain:.3,release:.3},ctx:{morning:1,work:.6,evening:.3,night:.1,gift:.7},
@@ -2004,17 +2004,17 @@ const SCENTS_ALL=[
    use:'숨겨진 감각과 자아를 깨우는 수선화 향',color:'#5f8a5a',keywords:['정원','감각','플로럴'],
    anchor:{v:58,a:55,s:45},needs:{breathe:.85,release:.8,fresh:.5,reflect:.4},ctx:{morning:.7,evening:.6,work:.4,night:.3,gift:.8},
    guide:'산책이나 외출 전 손목과 목선에 한 번 뿌려 주세요. 스파이시한 첫인상 뒤로 수선화와 머스크가 이어집니다.'},
-  {code:'Violet Hill',ko:'바이올릿힐',collection:"Nature's Breath",moment:'Purple Mallow',momentKo:'조용히 마음을 내려놓는 순간',est:true,
+  {code:'Violet Hill',ko:'바이올릿힐',collection:"Nature's Breath",moment:'Purple Mallow',momentKo:'조용히 마음을 내려놓는 순간',
    top:['Mandarin'],middle:['Mimosa'],base:['Violet Leaf'],
    use:'보랏빛 언덕처럼 부드럽게 마음을 내려놓게 하는 향',color:'#6a5a8a',keywords:['고요','부드러움','파우더리'],
    anchor:{v:48,a:28,s:52},needs:{breathe:1,reflect:.6,settle:.6},ctx:{night:1,evening:.8,morning:.3,work:.3,gift:.6},
    guide:'쉬는 시간이나 잠들기 전, 손목이나 공기 중에 한두 번 뿌려 주세요. 만다린으로 시작해 미모사가 부드럽게 퍼집니다.'},
-  {code:'Sunlit Window',ko:'선릿윈도우',collection:"Nature's Breath",moment:'Yellow Achillea',momentKo:'햇살 드는 창가처럼 밝아지고 싶은 순간',est:true,
+  {code:'Sunlit Window',ko:'선릿윈도우',collection:"Nature's Breath",moment:'Yellow Achillea',momentKo:'창가의 햇살처럼 마음을 밝히고 싶은 순간',
    top:['Green'],middle:['Muguet'],base:['Hinoki'],
    use:'햇살이 드는 창가처럼 밝고 깨끗한 향',color:'#b8903a',keywords:['햇살','깨끗함','시작'],
    anchor:{v:60,a:52,s:45},needs:{fresh:1,breathe:.85,release:.5,settle:.3},ctx:{morning:1,work:.6,evening:.3,night:.1,gift:.7},
    guide:'아침이나 오후, 기분을 밝히고 싶을 때 손목에 한 번 뿌려 주세요. 그린과 은방울꽃으로 시작해 히노키로 남습니다. 룸스프레이로도 있습니다.'},
-  {code:'Urban Forest',ko:'어반포레스트',collection:"Nature's Breath",moment:'Gloam Wood',momentKo:'도시 속에서 숲의 온기가 필요한 순간',est:true,
+  {code:'Urban Forest',ko:'어반포레스트',collection:"Nature's Breath",moment:'Gloam Wood',momentKo:'도시 속에서 숲의 온기가 필요한 순간',
    top:['Clove'],middle:['Jasmine'],base:['Sandalwood'],
    use:'해 질 녘 도시 숲처럼 따뜻하고 차분한 우디 향',color:'#3b6a52',keywords:['숲','온기','우디'],
    anchor:{v:45,a:40,s:58},needs:{breathe:.9,endure:.7,clarity:.6,settle:.5},ctx:{work:.9,evening:.7,night:.5,morning:.4,gift:.5},
