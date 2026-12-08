@@ -172,6 +172,27 @@ test('카메라 맥파 bio: 설문 축(집중·기분)은 설문 값을 쓰고 �
   ctx.w.eval('S.bio=null');
 });
 
+/* v15.3 표정: blendshape 수치 → 기분·긴장·에너지, 맥박 결과와 합치기 */
+const faceFrames = (bs, n = 120) => Array.from({ length: n }, (_, i) => ({ t: i * 66, bs: i % 10 === 9 ? null : { ...bs, eyeBlinkLeft: i % 30 < 3 ? 0.8 : 0.05, eyeBlinkRight: i % 30 < 3 ? 0.8 : 0.05 } }));
+test('표정: 미소는 기분을 올리고, 미간 찌푸림은 긴장을 올린다', () => {
+  const r = JSON.parse(ctx.w.eval(`(()=>{const smile=faceAxes(faceSummarize(${JSON.stringify(faceFrames({ mouthSmileLeft: .6, mouthSmileRight: .6 }))}));
+    const brow=faceAxes(faceSummarize(${JSON.stringify(faceFrames({ browDownLeft: .5, browDownRight: .5, eyeSquintLeft: .3, eyeSquintRight: .3 }))}));
+    const neu=faceSummarize(${JSON.stringify(faceFrames({}))});return JSON.stringify({smile,brow,neu:faceAxes(neu),rate:neu.blinkRate,n:neu.n,ratio:neu.ratio});})()`));
+  assert.ok(r.smile.mood > r.neu.mood + 20 && r.brow.stress > r.neu.stress + 30, JSON.stringify(r));
+  assert.ok(r.n === 108 && r.ratio === 0.9 && r.rate > 10 && r.rate < 40, JSON.stringify(r));
+});
+test('표정: 맥박 결과에 합치면 기분은 표정, 맥박 값은 유지하고 영상 관련 원본은 남기지 않는다', () => {
+  const r = JSON.parse(ctx.w.eval(`(()=>{S.survey={tension:3,fatigue:3,focus:3,mood:2,social:3,sensitivity:3,need:'release',useTime:'morning',scentFamilies:['citrus'],scentAvoid:['none'],scentCharacter:'fresh_clean',scentIntensity:'medium'};
+    S.bio=bioFromRR(${JSON.stringify(Array.from({ length: 70 }, (_, i) => 760 + 30 * Math.sin(i / 2)))},{seconds:60});const hr=S.bio.raw.hr;
+    const sum=faceSummarize(${JSON.stringify(faceFrames({ mouthSmileLeft: .7, mouthSmileRight: .7 }))});const ax=faceAxes(sum);
+    const b=bioMergeFace(sum,ax);S.bio=b;computeFinal();window.saveHist();const hist=localStorage.getItem('shifti_v5bio');
+    const solo=(S.bio=null,bioMergeFace(sum,ax));
+    return JSON.stringify({mood:b.mood===ax.mood,hr:b.raw.hr===hr,face:!!b.face,dev:b.device,primary:!!S.primary,histFace:/smile|blink|browDown/.test(hist),solo:solo.valid&&solo.mood===ax.mood&&solo.raw.hr===null,frames:'frames' in b.face});})()`));
+  assert.ok(r.mood && r.hr && r.face && r.primary && r.solo && !r.histFace && !r.frames, JSON.stringify(r));
+  assert.match(r.dev, /\+ 표정$/);
+  ctx.w.eval('S.bio=null');
+});
+
 test('엑셀 라이브러리는 취약점이 고쳐진 SheetJS 0.20.3을 먼저 불러온다', () => {
   assert.match(html, /cdn\.sheetjs\.com\/xlsx-0\.20\.3/);
 });

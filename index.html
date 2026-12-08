@@ -1134,6 +1134,10 @@ html.staff .state-card .st-val{display:inline}
 #ppgBpm{font-size:1.35rem;font-weight:600}
 .ppg-bar{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden;margin:8px 0 12px}
 .ppg-bar i{display:block;height:100%;width:0;background:currentColor;transition:width .3s}
+/* v15.3 표정 */
+.face-view{width:min(58vw,220px);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:14px auto 10px;background:color-mix(in srgb,currentColor 8%,transparent);border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.face-view video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.face-hint{text-align:center}
 </style>
 </head>
 
@@ -1221,7 +1225,7 @@ html.staff .state-card .st-val{display:inline}
     <div class="vhdr">
       <h1 class="page-title" id="bioTitle">몸의 신호도 함께 읽어 볼까요</h1>
       <p class="page-cap">선택 단계</p>
-      <p class="page-desc">휴대폰 카메라로 1분간 맥박을 재거나, 매장 측정 장비(NNFX2)의 뇌파·심박 파일을 올리면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
+      <p class="page-desc">휴대폰 카메라로 1분간 맥박을 재거나 8초간 표정을 읽고, 매장 측정 장비(NNFX2)의 뇌파·심박 파일을 올리면 질문 답변과 함께 반영합니다. 없으면 건너뛰어도 추천받을 수 있습니다.</p>
     </div>
 
     <div class="card card-p light" id="bioUploadCard">
@@ -1233,6 +1237,11 @@ html.staff .state-card .st-val{display:inline}
         <div class="t">휴대폰으로 맥박 재기 <span class="muted">· 1분</span></div>
         <div class="d">검지 끝으로 뒤쪽 카메라(갤럭시는 플래시까지)를 가볍게 덮어 주세요. 영상은 저장하지 않고 밝기 변화만 이 기기에서 계산해요. 의료용 측정이 아니라 오늘의 상태를 참고하는 값이에요.</div>
         <button class="btn btn-c" type="button" onclick="ppgStart()">카메라로 맥박 재기</button>
+      </div>
+      <div class="bio-cam-opt">
+        <div class="t">표정으로 오늘의 분위기 읽기 <span class="muted">· 8초</span></div>
+        <div class="d">앞 카메라로 미소·미간·눈 깜빡임 같은 표정 움직임만 숫자로 읽어요. 얼굴 영상은 저장하거나 보내지 않아요.</div>
+        <button class="btn btn-ol" type="button" onclick="faceStart()">표정 읽기</button>
       </div>
       <div class="bio-upload-zone" id="bioDropZone" onclick="bioPick()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();bioPick()}">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -1259,6 +1268,29 @@ html.staff .state-card .st-val{display:inline}
       </div>
     </div>
 
+    <div class="card card-p light" id="bioFaceCard" style="display:none" aria-live="polite">
+      <h2 class="sec-title">표정으로 오늘의 분위기 읽기</h2>
+      <div id="faceIntro">
+        <p class="small muted">앞 카메라를 8초 동안 편하게 바라봐 주세요. 미소·미간·눈 깜빡임 같은 표정 움직임만 숫자로 읽어 향 추천에 참고해요. 처음 한 번 표정 읽기 도구(약 13MB)를 내려받으니 와이파이에서 하시면 좋아요.</p>
+        <label class="consent">
+          <input type="checkbox" id="faceConsent">
+          <span><strong>얼굴 영상 이용에 동의합니다 (선택)</strong><br>영상은 이 기기 안에서 표정 수치를 계산하는 데만 쓰고 바로 버립니다. 얼굴 사진·영상은 저장하거나 서버로 보내지 않아요. 의료용 측정이 아니라 오늘의 분위기를 참고하는 값이에요.</span>
+        </label>
+        <div class="action-row">
+          <button class="btn btn-c" type="button" onclick="faceBegin()">시작</button>
+          <button class="btn btn-ol" type="button" onclick="faceBack()">돌아가기</button>
+        </div>
+      </div>
+      <div id="faceRun" style="display:none">
+        <div class="face-view"><video id="faceVideo" playsinline muted autoplay aria-hidden="true"></video></div>
+        <p class="small muted face-hint" id="faceHint">카메라를 여는 중이에요…</p>
+        <div class="ppg-bar"><i id="faceBar"></i></div>
+        <div class="action-row">
+          <button class="btn btn-ol" type="button" onclick="faceBack()">그만두기</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card card-p light" id="bioResultCard" style="display:none">
       <div class="bio-res-head">
         <span class="bio-blend-badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 10.4l3.5 3.5 7-7.4"/></svg>측정값을 읽었어요</span>
@@ -1279,6 +1311,7 @@ html.staff .state-card .st-val{display:inline}
       </details>
       <div class="action-row">
         <button class="btn btn-c" type="button" onclick="confirmBio()">결과 보기</button>
+        <button class="btn btn-ol" type="button" id="bioAddFace" onclick="faceStart()">표정도 읽기</button>
         <button class="btn btn-ol" type="button" onclick="clearBio()">다시 하기</button>
       </div>
     </div>
@@ -1886,7 +1919,9 @@ function invalidateRecommendation(){
 }
 function clearBio(){
   if(typeof ppgStop==='function')ppgStop();
+  if(typeof faceStop==='function')faceStop();
   S.bio=null;invalidateRecommendation();
+  if($('bioFaceCard'))$('bioFaceCard').style.display='none';
   if($('bioCamCard'))$('bioCamCard').style.display='none';
   if($('bioCamSummary'))$('bioCamSummary').style.display='none';
   if(typeof ppgErrMode==='function')ppgErrMode(false);
@@ -1895,7 +1930,7 @@ function clearBio(){
   $('bioUploadCard').style.display='';
   $('bioFile').value='';
 }
-function skipBio(){if(typeof ppgStop==='function')ppgStop();S.bio=null;invalidateRecommendation();safeEnterAnalysis();}
+function skipBio(){if(typeof ppgStop==='function')ppgStop();if(typeof faceStop==='function')faceStop();S.bio=null;invalidateRecommendation();safeEnterAnalysis();}
 function confirmBio(){
   if(!S.bio?.valid){toast('먼저 유효한 생체신호 파일을 업로드하거나 건너뛰기를 선택해 주세요.');return;}
   safeEnterAnalysis();
@@ -2067,7 +2102,7 @@ function bioFromRR(rrRaw,meta={}){
 const PPG={on:false};
 function ppgEl(id){return document.getElementById(id);}
 function ppgShow(which){
-  ['bioUploadCard','bioCamCard','bioResultCard','bioErrorCard'].forEach(id=>{const e=ppgEl(id);if(e)e.style.display=id===which?'':'none';});
+  ['bioUploadCard','bioCamCard','bioFaceCard','bioResultCard','bioErrorCard'].forEach(id=>{const e=ppgEl(id);if(e)e.style.display=id===which?'':'none';});
 }
 function ppgErrMode(cam){
   const t=document.querySelector('#bioErrorCard .bio-err-t'),hint=ppgEl('bioErrorMsg')&&ppgEl('bioErrorMsg').nextElementSibling;
@@ -2186,10 +2221,177 @@ function ppgFinish(){
     invalidateRecommendation();
     S.bio=bio;
     renderBioResult(bio);
-    const sum=ppgEl('bioCamSummary');
-    if(sum){sum.style.display='';sum.textContent=`평균 맥박 ${Math.round(bio.raw.hr)}회/분 · ${res.seconds}초 측정${bio.raw.rmssd!=null?' · 맥박 간격의 흔들림까지 반영했어요':''}. 질문 답변과 함께 향 추천에 반영합니다.`;}
+    bio.pulseSec=res.seconds;
+    bioAfterRender(bio);
     toast('측정을 마쳤어요');
   }catch(err){ppgFail(err&&err.message||String(err));}
+}
+/* 손님에게 보이는 한 줄 요약 + '표정도 읽기' 버튼 */
+function bioAfterRender(bio){
+  const lines=[];
+  if(bio.camera&&bio.raw&&bio.raw.hr!=null)lines.push(`평균 맥박 ${Math.round(bio.raw.hr)}회/분 · ${bio.pulseSec||60}초 측정${bio.raw.rmssd!=null?' · 맥박 간격의 흔들림까지 반영':''}`);
+  if(bio.face)lines.push(`표정에서 ${bio.face.tone} 분위기를 읽었어요`);
+  const sum=ppgEl('bioCamSummary');
+  if(sum){sum.style.display=lines.length?'':'none';sum.textContent=lines.length?lines.join('. ')+'. 질문 답변과 함께 향 추천에 반영합니다.':'';}
+  const add=ppgEl('bioAddFace');
+  if(add)add.style.display=bio.face?'none':'';
+}
+
+/* ══ 표정 — v15.3 (2026-12-08) ══
+   앞 카메라 8초. 기기 안에서 MediaPipe Face Landmarker(공개 라이브러리·모델을 처음 한 번 내려받음)가
+   표정 근육 움직임 수치(blendshape: 미소·미간·눈 깜빡임 등)만 계산하고, 영상·얼굴 이미지·얼굴 좌표는 저장·전송하지 않는다.
+   표정 → 기분(mood)·긴장(stress)·에너지(energy) 참고값. 카메라 맥박이 있으면 그 결과에 더하고, 없으면 나머지 축은 설문 값. */
+const FACE_SEC=8, FACE_TIMEOUT=40,
+  FACE_LIB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
+  FACE_MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+/* frames: [{t(ms), bs:{blendshape 이름: 0~1} | null(얼굴 없음)}] */
+function faceSummarize(frames){
+  const seen=(frames||[]).filter(f=>f&&f.bs);
+  const avg=k=>seen.length?seen.reduce((s,f)=>s+(f.bs[k]||0),0)/seen.length:0;
+  const pair=k=>(avg(k+'Left')+avg(k+'Right'))/2;
+  let blinks=0,closed=false;
+  seen.forEach(f=>{const b=((f.bs.eyeBlinkLeft||0)+(f.bs.eyeBlinkRight||0))/2;if(!closed&&b>0.5){blinks++;closed=true;}else if(closed&&b<0.3)closed=false;});
+  const min=seen.length>1?(seen[seen.length-1].t-seen[0].t)/60000:0;
+  const r3=v=>Math.round(v*1000)/1000;
+  return {n:seen.length,ratio:frames&&frames.length?r3(seen.length/frames.length):0,
+    smile:r3(pair('mouthSmile')),frown:r3(pair('mouthFrown')),browDown:r3(pair('browDown')),browUp:r3(avg('browInnerUp')),
+    squint:r3(pair('eyeSquint')),blink:r3(pair('eyeBlink')),wide:r3(pair('eyeWide')),press:r3(pair('mouthPress')),
+    blinkRate:min>0?Math.round(blinks/min):null};
+}
+function faceAxes(f){
+  const c=v=>Math.max(0,Math.min(100,Math.round(v)));
+  const mood=c(50+f.smile*90-f.frown*70-f.browUp*25-f.browDown*20);
+  const stress=c(35+f.browDown*110+f.squint*35+f.press*40-f.smile*25);
+  const energy=c(55+f.wide*60-f.blink*40-Math.max(0,(f.blinkRate??15)-20)*1.0);
+  return {mood,stress,energy};
+}
+function faceTone(mood){return mood>=62?'밝고 가벼운':mood>=45?'편안하고 차분한':'조용히 가라앉은';}
+/* 표정을 S.bio 에 더한다(맥박·파일 결과가 있으면 합치고, 없으면 표정만으로 만든다) */
+function bioMergeFace(sum,axes){
+  if(typeof updateScores==='function'){try{updateScores();}catch(e){}}
+  const sv=k=>(S.scores&&Number.isFinite(S.scores[k]))?S.scores[k]:50;
+  const face={...sum,...axes,tone:faceTone(axes.mood)};
+  if(S.bio&&S.bio.valid){
+    const b={...S.bio};
+    const eeg=(b.coverage&&b.coverage.eeg)||0;
+    b.mood=eeg?bioClamp(b.mood*.5+axes.mood*.5):axes.mood;
+    b.stress=bioClamp(b.stress*.7+axes.stress*.3);
+    b.energy=bioClamp(b.energy*.7+axes.energy*.3);
+    b.face=face;b.camera=true;
+    b.coverage={...(b.coverage||{}),face:1};
+    b.device=String(b.device||'').replace(/ \+ 표정$/,'')+' + 표정';
+    b.source=String(b.source||'').replace(/ · 표정$/,'')+' · 표정';
+    b.quality=Math.round(Math.min(.75,(b.quality||.5)+.04)*100)/100;
+    return b;
+  }
+  return {
+    valid:true,camera:true,face,
+    stress:bioClamp(axes.stress*.5+sv('stress')*.5),balance:bioClamp(sv('balance')),
+    energy:bioClamp(axes.energy*.5+sv('energy')*.5),focus:bioClamp(sv('focus')),
+    mood:axes.mood,recovery:bioClamp(sv('recovery')),
+    quality:.5,coverage:{eeg:0,hrv:0,face:1,total:1},source:'휴대폰 카메라 · 표정',
+    raw:{rmssd:null,sdnn:null,pnn50:null,lf_hf:null,hf:null,lf:null,tp:null,hr:null,theta:null,alpha:null,beta:null,conc:null,relax:null,lrbal:null,faa:null,ei:null},
+    rr:{total:0,clean:0,removed:0,artifactPct:0},warnings:[],
+    device:'휴대폰 카메라 + 표정',rows:{eeg:0,rr:0},sheets:[]
+  };
+}
+
+const FACE={on:false,lm:null};
+async function faceLoad(){
+  if(FACE.lm)return FACE.lm;
+  const m=await import(FACE_LIB+'/vision_bundle.mjs');
+  const files=await m.FilesetResolver.forVisionTasks(FACE_LIB+'/wasm');
+  const opts=d=>({baseOptions:{modelAssetPath:FACE_MODEL,delegate:d},runningMode:'VIDEO',outputFaceBlendshapes:true,numFaces:1});
+  try{FACE.lm=await m.FaceLandmarker.createFromOptions(files,opts('GPU'));}
+  catch(e){FACE.lm=await m.FaceLandmarker.createFromOptions(files,opts('CPU'));}
+  return FACE.lm;
+}
+function faceStart(){
+  ppgStop();faceStop();
+  ppgShow('bioFaceCard');
+  ppgEl('faceIntro').style.display='';ppgEl('faceRun').style.display='none';
+  ppgEl('bioFaceCard').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function faceBack(){faceStop();ppgShow(S.bio&&S.bio.valid?'bioResultCard':'bioUploadCard');}
+async function faceBegin(){
+  if(!ppgEl('faceConsent').checked){toast('얼굴 영상 이용 동의에 체크한 뒤 시작해 주세요.');ppgEl('faceConsent').focus();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){faceFail('이 브라우저에서는 카메라를 쓸 수 없어요. 사파리나 크롬 최신 버전에서 https 주소로 열어 주세요.');return;}
+  ppgEl('faceIntro').style.display='none';ppgEl('faceRun').style.display='';
+  ppgEl('faceBar').style.width='0%';
+  const hint=ppgEl('faceHint');hint.textContent='카메라를 여는 중이에요…';
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});
+    const video=ppgEl('faceVideo');
+    video.srcObject=stream;video.muted=true;video.setAttribute('playsinline','');
+    await video.play();
+    Object.assign(FACE,{on:true,stream,video,frames:[],faceMs:0,lastT:null,started:performance.now()});
+    hint.textContent='표정 읽기 도구를 불러오는 중이에요… (처음 한 번만, 잠시 걸려요)';
+    const lm=await faceLoad();
+    if(!FACE.on)return;
+    FACE.started=performance.now();
+    hint.textContent='화면을 편하게 바라봐 주세요.';
+    faceLoop(lm);
+  }catch(err){
+    const n=err&&err.name;
+    faceFail(n==='NotAllowedError'?'카메라 권한이 거부됐어요. 브라우저 설정에서 이 사이트의 카메라를 허용한 뒤 다시 시도해 주세요.':
+      n==='NotFoundError'?'이 기기에서 앞 카메라를 찾지 못했어요.':'표정 읽기를 시작하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+  }
+}
+function faceLoop(lm){
+  if(!FACE.on)return;
+  requestAnimationFrame(now=>{
+    if(!FACE.on)return;
+    const card=ppgEl('bioFaceCard');
+    if(!card||card.offsetParent===null){faceStop();return;}
+    if(FACE.lastT==null||now-FACE.lastT>=66){
+      const dt=FACE.lastT==null?0:Math.min(200,now-FACE.lastT);
+      FACE.lastT=now;
+      let bs=null;
+      try{
+        const r=lm.detectForVideo(FACE.video,now);
+        const cats=r&&r.faceBlendshapes&&r.faceBlendshapes[0]&&r.faceBlendshapes[0].categories;
+        if(cats){bs={};cats.forEach(c=>{bs[c.categoryName]=Math.round(c.score*1000)/1000;});}
+      }catch(e){}
+      FACE.frames.push({t:now,bs});
+      if(bs)FACE.faceMs+=dt;
+      ppgEl('faceHint').textContent=bs?'좋아요. 그대로 편하게 바라봐 주세요.':'얼굴이 동그라미 안에 오도록 해 주세요.';
+      ppgEl('faceBar').style.width=Math.min(100,FACE.faceMs/(FACE_SEC*10))+'%';
+      if(FACE.faceMs>=FACE_SEC*1000){faceFinish();return;}
+      if((now-FACE.started)/1000>FACE_TIMEOUT){
+        if(FACE.frames.filter(f=>f.bs).length>=40)faceFinish();
+        else faceFail('얼굴을 충분히 찾지 못했어요. 밝은 곳에서 얼굴이 동그라미 안에 오도록 하고 다시 시도해 주세요.');
+        return;
+      }
+    }
+    faceLoop(lm);
+  });
+}
+function faceStop(){
+  if(!FACE.on&&!FACE.stream)return;
+  FACE.on=false;
+  try{FACE.stream&&FACE.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+  if(FACE.video)FACE.video.srcObject=null;
+  FACE.stream=null;
+}
+function faceFail(msg){
+  faceStop();
+  ppgErrMode(true);
+  const t=document.querySelector('#bioErrorCard .bio-err-t');if(t)t.textContent='표정을 읽지 못했어요';
+  ppgEl('bioErrorMsg').textContent=msg;
+  ppgShow('bioErrorCard');
+}
+function faceFinish(){
+  const frames=FACE.frames||[];
+  faceStop();
+  FACE.frames=[];   // 표정 수치 원본도 요약 뒤 버린다
+  const sum=faceSummarize(frames);
+  if(sum.n<20){faceFail('얼굴을 충분히 찾지 못했어요. 밝은 곳에서 다시 시도해 주세요.');return;}
+  const bio=bioMergeFace(sum,faceAxes(sum));
+  invalidateRecommendation();
+  S.bio=bio;
+  renderBioResult(bio);
+  bioAfterRender(bio);
+  toast('표정을 읽었어요');
 }
 
 /* ══ SCENT DATABASE v15 — 13향 (2026-12-08) ══
@@ -2641,7 +2843,7 @@ function renderReport(){
   $('rCode').textContent=p.code;
   $('rNotes').textContent=`${p.notes} · ${p.use}`;
   $('rTags').innerHTML=p.keywords.map(k=>`<div class="s-tag">${k}</div>`).join('');
-  if(S.bio){const badge=$('bioReportBadge');if(badge){badge.style.display='';badge.innerHTML=`<div class="stf-badge"><b>Bio-Signal 반영됨 (Bio 60% + 설문 40%)</b><span>RMSSD ${S.bio.raw.rmssd}ms · LF/HF ${S.bio.raw.lf_hf} · HR ${S.bio.raw.hr}bpm · ${S.bio.device}</span></div>`;}}
+  if(S.bio){const badge=$('bioReportBadge');if(badge){badge.style.display='';badge.innerHTML=`<div class="stf-badge"><b>Bio-Signal 반영됨 (Bio 60% + 설문 40%)</b><span>RMSSD ${S.bio.raw.rmssd??'—'}ms · LF/HF ${S.bio.raw.lf_hf??'—'} · HR ${S.bio.raw.hr??'—'}bpm · ${S.bio.device}</span></div>`;}}
   const mp=Math.min(100,S.matchScore);
   $('rMatchPct').textContent=mp+'%';$('rMatchBar').style.width=mp+'%';
   $('rMatchReason').textContent=S.matchReason||'EQ 코사인 유사도 기반';
@@ -2660,7 +2862,7 @@ function renderReport(){
     ['Stress',S.scores.stress,bioSrc,'긴장·과부하'],['Balance',S.scores.balance,bioSrc,'안정·회복력'],['Energy',S.scores.energy,bioSrc,'집중·활력'],['Focus',S.scores.focus,bioSrc,'인지·선명도'],['Mood',S.scores.mood,bioSrc,'정서·쾌감가'],['Recovery',S.scores.recovery,bioSrc,'회복·탄력성'],
     ...(S.bio?[['Bio RMSSD',S.bio.raw.rmssd+'ms','NNFX2','부교감 회복력'],['Bio LF/HF',S.bio.raw.lf_hf,'NNFX2','자율신경 균형'],['Bio HR',S.bio.raw.hr+'bpm','NNFX2','심박수'],['Bio Theta',S.bio.raw.theta+'/10','NNFX2','감정·스트레스'],['Bio Alpha',S.bio.raw.alpha+'/10','NNFX2','이완·집중'],['Bio Conc.',S.bio.raw.conc+'/10','NNFX2','집중도']]:
     [['EQ Valence',Math.round(uEQ.valence||0),'추정','긍정 정서'],['EQ Arousal',Math.round(uEQ.arousal||0),'추정','각성 에너지']]),
-    ['Privacy',S.bio&&S.bio.camera?'CAMERA · ON-DEVICE':'NO CAMERA','MEDISCENT',S.bio&&S.bio.camera?'손끝 밝기만 계산 · 영상 미저장':'얼굴·이미지 미수집'],['Match',S.matchScore+'%','Engine','EQ 코사인 매칭']
+    ['Privacy',S.bio&&S.bio.camera?'CAMERA · ON-DEVICE':'NO CAMERA','MEDISCENT',S.bio&&S.bio.face?'표정 수치만 계산 · 영상 미저장':S.bio&&S.bio.camera?'손끝 밝기만 계산 · 영상 미저장':'얼굴·이미지 미수집'],['Match',S.matchScore+'%','Engine','EQ 코사인 매칭']
   ].map(r=>`<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 }
 
