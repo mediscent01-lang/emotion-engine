@@ -1413,6 +1413,12 @@ html.staff .state-card .st-val{display:inline}
         </div>
       </section>
 
+      <section class="panel-light" aria-labelledby="blendTitle" id="toBlendCard">
+        <h2 class="sec-title" id="blendTitle">이 상태로 나만의 블렌드 만들기</h2>
+        <p style="margin:6px 0 14px;font-size:14px;opacity:.8">오늘의 상태와 고르신 취향으로 13향 중 2~3가지를 섞은 블렌드 세 가지를 만들고, 매장 블렌딩 머신에서 라벨까지 붙여 한 병으로 받아 가실 수 있습니다.</p>
+        <button class="btn" type="button" onclick="window.toBlendLab()">블렌드 만들기 →</button>
+      </section>
+
       <section class="panel-light light" aria-labelledby="altTitle">
         <div class="panel-head"><h2 class="sec-title" id="altTitle">함께 어울리는 향</h2><a href="https://shifti.co.kr/product/list.html?cate_no=60" rel="noopener">전체 보기 ›</a></div>
         <div id="buyList"></div>
@@ -4566,6 +4572,19 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* ══ v15.4 블렌드 랩 연결 (2026-12-15): 오늘의 상태를 같은 사이트의 /blend/ 로 넘긴다 (이 기기 localStorage, 외부 전송 없음) ══ */
+window.toBlendLab=function(){
+  const st=S, e=st.engine||(window.computeFinal&&window.computeFinal())||{}, cs=e.canonicalState||{}, ctx=e.context||{}, pp=e.preferenceProfile||{};
+  const KNOWN=['citrus','green','floral','powdery','woody','musk','amber_spice','fruity'];
+  const inten={light:'light',low:'light',medium:'mid',mid:'mid',strong:'deep',high:'deep'}[pp.intensity]||'mid';
+  const r=v=>v==null?null:Math.round(v);
+  const payload={v:r(cs.valence),a:r(cs.arousal),s:r(cs.stressLoad),focus:r(cs.focus),relax:r(cs.relaxation),
+    need:ctx.need||null,time:ctx.useTime||null,fams:(pp.selected||[]).filter(f=>KNOWN.includes(f)).slice(0,2),intensity:inten,
+    source:st.bio&&st.bio.valid?(st.bio.device||'측정'):'답변',bioWeight:r(((e.modalityWeights||{}).bio||0)*100),primary:st.primary&&st.primary.code||null,ts:Date.now()};
+  try{localStorage.setItem('shifti_state_v1',JSON.stringify(payload));}catch(_){}
+  location.href='blend/#/fromlab';
+};
 </script>
 </body>
 </html>

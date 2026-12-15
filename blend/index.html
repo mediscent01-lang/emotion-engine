@@ -240,7 +240,21 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
 .conn{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .conn i{width:8px;height:8px;border-radius:50%;background:#bbb}
 .conn.ok i{background:#2fa36b}
-</style>
+/* 라벨 (화면 미리보기 + 인쇄) */
+.lbl{width:62mm;height:40mm;padding:2.4mm 3mm;border:1px solid #111;background:#fff;color:#111;font-size:6.6pt;line-height:1.28;display:flex;flex-direction:column;gap:.6mm;overflow:hidden;font-family:Pretendard,sans-serif}
+.lbl.s50{width:50mm;height:30mm;font-size:5.6pt;padding:1.8mm 2.4mm}
+.lbl .t{display:flex;justify-content:space-between;font-size:.95em;letter-spacing:.06em}
+.lbl .n{font-size:1.75em;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.lbl .c{font-weight:500}
+.lbl .i{color:#333;flex:1;overflow:hidden}
+.lbl .f{color:#555;font-size:.9em;border-top:.2mm solid #999;padding-top:.5mm}
+.lblwrap{overflow-x:auto;padding:4px 0}
+.lblset{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;color:var(--ink3)}
+.lblset input,.lblset select{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:var(--r);padding:8px;margin-top:3px;color:var(--ink)}
+.lblset .full{grid-column:1/-1}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea .lbl{border:0}}
+</style><style id="pageSize">@page{size:62mm 40mm;margin:0}</style>
 </head>
 <body>
 <header class="top" id="top">
@@ -452,7 +466,21 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
           <button class="btn ghost" id="mStop" style="display:none">정지</button>
           <button class="btn ghost" id="mSerial">기기 연결</button>
         </div>
-        <div class="labelcard" id="mLabel"></div>
+        <div class="lblwrap" id="mLabel"></div>
+        <details><summary style="font-size:13px;cursor:pointer">라벨·기록 설정</summary>
+          <div class="lblset" style="margin-top:10px">
+            <label>라벨 크기<select id="lsSize"><option value="62x40">62×40mm (Brother QL 62mm 연속)</option><option value="50x30">50×30mm</option></select></label>
+            <label>조제관리사<input id="lsChk" placeholder="이름"></label>
+            <label class="full">사용기한 문구<input id="lsExp"></label>
+            <label class="full">판매업자·주소<input id="lsMaker"></label>
+            <label>상담 전화<input id="lsTel"></label>
+          </div>
+        </details>
+        <div class="actions">
+          <button class="btn ghost" id="mPrint">라벨 출력</button>
+          <button class="btn ghost" id="mCsv">판매내역 CSV <span id="mCnt"></span></button>
+        </div>
+        <p class="note" id="lblWarn" style="color:#a03a3a"></p>
         <p class="note">조제는 맞춤형화장품조제관리사가 확인한 뒤 출고합니다. 무게 기준 비중 0.84 g/ml로 계산합니다.</p>
       </div>
     </div>
@@ -462,6 +490,7 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
 
 <footer><div class="wrap"><span>© MEDISCENT · SHIFTI Blend Lab (시안)</span><span>인사동 쌈지길 · lab.mediscent.co.kr</span></div></footer>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 
 <script src="../assets/assets.js"></script>
 <script>
@@ -528,7 +557,7 @@ function readText(t){
 /* ══ 조향 엔진: 13향 점수 → 서로 다른 결의 2~3향 → 비율 ══ */
 function scoreAll(ans,mode){
  const tx=readText(ans.text);
- const target={v:50+tx.v,a:50+tx.a,s:50+tx.s};
+ const M=ans.state;const target=M?{v:M.v+tx.v*.5,a:M.a+tx.a*.5,s:M.s+tx.s*.5}:{v:50+tx.v,a:50+tx.a,s:50+tx.s};
  if(mode==='bright'){target.v+=14;target.a+=12;}
  if(mode==='deep'){target.v-=8;target.a-=16;target.s+=6;}
  if(ans.intensity==='light')target.a+=6;if(ans.intensity==='deep')target.a-=8;
@@ -543,7 +572,7 @@ function scoreAll(ans,mode){
   fams.forEach(f=>sc+=2.2*(s.fam[f]||0));
   Object.entries(tx.fam).forEach(([f,w])=>sc+=1.4*w*(s.fam[f]||0));
   const d=Math.hypot(s.A.v-target.v,s.A.a-target.a,(s.A.s-target.s)*.6);
-  sc+=1.6*(1-d/90);
+  sc+=(M?2.6:1.6)*(1-d/90);
   const light=(s.fam.citrus||0)+(s.fam.green||0),dark=(s.fam.woody||0)+(s.fam.amber_spice||0)+(s.fam.musk||0);
   if(mode==='bright')sc+=1.4*light-.6*dark;
   if(mode==='deep')sc+=1.4*dark-.6*light;
@@ -579,7 +608,7 @@ function compose(ans){
   if(seen.has(key)){const r=scoreAll(ans,m).filter(x=>!set.includes(x.s));set=[set[0],set[1],r[0].s];key=set.map(s=>s.code).sort().join('|');}
   seen.add(key);set.forEach(s=>used.add(s.code));
   const r=ratiosFor(ans,m);
-  res.push(makeBlend(set.map((s,i)=>({code:s.code,pct:r[i]})),{mode:m,label:lbl,desc,need:ans.need,time:ans.who==='gift'?'gift':ans.time}));
+  res.push(makeBlend(set.map((s,i)=>({code:s.code,pct:r[i]})),{mode:m,label:lbl,desc,need:ans.need,time:ans.who==='gift'?'gift':ans.time,state:ans.state||null}));
  });
  return res;
 }
@@ -602,7 +631,7 @@ function makeBlend(parts,meta={}){
  const notes={top:[],mid:[],base:[]};
  parts.forEach(p=>{const s=BY[p.code];[['top','top'],['mid','mid'],['base','base']].forEach(([k,src])=>s[src].forEach(n=>{if(!notes[k].includes(n))notes[k].push(n);}));});
  Object.keys(notes).forEach(k=>notes[k]=notes[k].slice(0,4));
- return {id:meta.id||('b'+h.toString(36)),name,code,parts,color,dom,need,notes,mode:meta.mode,label:meta.label,desc:meta.desc,time:meta.time,created:meta.created||Date.now()};
+ return {id:meta.id||('b'+h.toString(36)),name,code,parts,color,dom,need,notes,mode:meta.mode,label:meta.label,desc:meta.desc,time:meta.time,state:meta.state||null,created:meta.created||Date.now()};
 }
 function hex2rgb(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16));}
 function mixColor(parts){let r=0,g=0,b=0;parts.forEach(p=>{const c=hex2rgb(BY[p.code].c);r+=c[0]*p.pct;g+=c[1]*p.pct;b+=c[2]*p.pct;});const t=parts.reduce((a,p)=>a+p.pct,0)||1;return 'rgb('+[r,g,b].map(x=>Math.round(x/t)).join(',')+')';}
@@ -687,7 +716,7 @@ function renderHome(){
 document.getElementById('askForm').addEventListener('submit',e=>{e.preventDefault();ANS.text=document.getElementById('askInput').value.trim();qi=ANS.text?1:0;location.hash='#/create';});
 
 /* ══ CREATE FLOW ══ */
-const ANS={text:'',who:null,need:null,time:null,fams:[],intensity:null};
+const ANS={text:'',who:null,need:null,time:null,fams:[],intensity:null,state:null};
 let qi=0;
 const FAM_OPT=[['citrus','시트러스','유자·레몬 같은 과일 껍질'],['green','그린·허브','풀잎, 라벤더, 로즈마리'],['floral','플로럴','재스민, 로즈, 수선화'],['powdery','파우더리','미모사, 아이리스의 부드러움'],['woody','우디','시더우드, 샌달우드, 히노키'],['musk','머스크','포근한 살결 같은 잔향'],['amber_spice','앰버·스파이스','시나몬, 인센스의 온기'],['any','잘 모르겠어요','결은 맡겨 둘게요']];
 const FAM_C={citrus:'#e0b44a',green:'#6f9a5a',floral:'#d68aa0',powdery:'#a89ac8',woody:'#8a6a4a',musk:'#cfc2b4',amber_spice:'#b5683a',any:'#ccc'};
@@ -728,6 +757,12 @@ function next(){const qs=activeQs();if(qi<qs.length-1){qi++;renderQ();window.scr
 document.getElementById('qNext').onclick=next;
 document.getElementById('qBack').onclick=()=>{qi--;renderQ();};
 
+/* ══ 감정엔진(v15) 결과에서 넘어온 상태 ══ */
+function fromLab(){let m;try{m=JSON.parse(localStorage.getItem('shifti_state_v1'))}catch(e){}
+ if(!m||m.v==null||Date.now()-m.ts>6*3600e3){toast('측정 결과가 없습니다 — 질문으로 시작합니다');location.replace('#/create');return false;}
+ Object.assign(ANS,{text:'',who:m.time==='gift'?'gift':'me',need:m.need||null,time:m.time==='gift'?null:(m.time||null),fams:m.fams||[],intensity:m.intensity||'mid',
+  state:{v:m.v,a:m.a,s:m.s,focus:m.focus,relax:m.relax,source:m.source,bioWeight:m.bioWeight}});
+ return true;}
 /* ══ COMPOSING 연출 ══ */
 function runCompose(){
  const chan=document.getElementById('chan'),lbl=document.getElementById('chanLbl'),log=document.getElementById('clog');
@@ -738,20 +773,20 @@ function runCompose(){
  const ranked=scoreAll(ANS,'base'),max=ranked[0].sc,min=ranked[ranked.length-1].sc;
  const tx=readText(ANS.text);
  const steps=[
-  ()=>{log.textContent=tx.hits.length?`문장에서 읽은 단어 — ${tx.hits.slice(0,4).join(', ')}`:'답변을 읽고 있습니다';bars.forEach(b=>b.style.height=(10+Math.random()*60)+'px');},
+  ()=>{log.textContent=ANS.state?`${ANS.state.source} 기준 오늘의 상태 — 밝기 ${ANS.state.v} · 에너지 ${ANS.state.a} · 긴장 ${ANS.state.s}`:tx.hits.length?`문장에서 읽은 단어 — ${tx.hits.slice(0,4).join(', ')}`:'답변을 읽고 있습니다';bars.forEach(b=>b.style.height=(10+Math.random()*60)+'px');},
   ()=>{log.textContent='13향과의 거리를 계산하고 있습니다';ranked.forEach(({s,sc})=>{bars[s.ch-1].style.height=(12+(sc-min)/(max-min||1)*150)+'px';});},
   ()=>{log.textContent='서로 다른 결을 가진 향끼리 조합하고 있습니다';const keep=new Set(variants[0].parts.map(p=>p.code));S13.forEach(s=>{const b=bars[s.ch-1];if(keep.has(s.code)){b.style.background=s.c;}else{b.style.height='8px';}});},
   ()=>{log.textContent='비율을 맞추고 이름을 붙이고 있습니다';variants[0].parts.forEach(p=>bars[BY[p.code].ch-1].style.height=(p.pct*2.6)+'px');},
   ()=>{location.hash='#/result';}
  ];
- let i=0;const go=()=>{if(location.hash!=='#/compose')return;steps[i++]();if(i<steps.length)setTimeout(go,i===steps.length-1?1100:950);};go();
+ let i=0;const go=()=>{if(!/^#\/(compose|fromlab)$/.test(location.hash))return;steps[i++]();if(i<steps.length)setTimeout(go,i===steps.length-1?1100:950);};go();
 }
 
 /* ══ RESULT ══ */
 function renderResult(){
  const v=session.variants;if(!v.length){location.hash='#/create';return;}
  const tx=readText(ANS.text);
- document.getElementById('resLead').textContent=(ANS.text?`“${ANS.text}” — `:'')+'마음에 드는 블렌드를 눌러 비율을 다듬고 저장하세요.';
+ const M=ANS.state;document.getElementById('resLead').textContent=(M?`오늘의 상태(${M.source} 기준) — 마음 밝기 ${M.v} · 에너지 ${M.a} · 긴장 ${M.s}. `:'')+(ANS.text?`“${ANS.text}” — `:'')+'마음에 드는 블렌드를 눌러 비율을 다듬고 저장하세요.';
  document.getElementById('variants').innerHTML=v.map((b,i)=>`<div class="vcard" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.name)} 열기">
   <div class="lbl"><span>${'ABC'[i]} · ${b.label}</span><span>${b.code}</span></div>
   <div class="vstage" style="background:${stageBG(b)}">${bottleHTML(b)}</div>
@@ -859,9 +894,7 @@ function plan(){const {b,rows}=curPlan();
  const miss=DEV.info?rows.filter(r=>!devChOf(r.s.code)):[];const w=document.getElementById('mWarn');w.style.display=miss.length?'block':'none';w.textContent=miss.length?'기기에 꽂혀 있지 않은 원액: '+miss.map(r=>r.s.ko).join(', ')+' — 아래 채널 배정을 바꾸거나 다른 블렌드를 고르세요':'';
  document.getElementById('scaleRead').innerHTML='0.00<small style="font-size:.35em"> g</small>';
  document.getElementById('scaleSub').textContent=`목표 ${rows.reduce((a,r)=>a+r.g,0).toFixed(2)} g · ${SIZES[mSize].ml}ml`;
- const d=new Date();
- document.getElementById('mLabel').innerHTML=`<b>${esc(b.name)}</b>SHIFTI Blend · ${SIZES[mSize].ml}ml · ${b.code}<br>${b.parts.map(p=>BY[p.code].ko+' '+p.pct+'%').join(' / ')}<br>조제일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} · 제조번호 ${d.toISOString().slice(2,10).replace(/-/g,'')}-${b.code.slice(3,7)}
-  <div class="sign"><span>전성분: 구성 향 표시사항 병합 (조제 시 출력)</span><span>조제관리사 확인 ☐</span></div>`;
+ LAST=null;drawLabel();
  document.getElementById('rigState').textContent='대기';
 }
 /* ── 실제 기기 (Web Serial, 펌웨어 shifti_blender v0.1 과 같은 약속) ── */
@@ -927,29 +960,73 @@ async function runMachine(){
      r.act=+(r.g*ease+(k===1?(Math.random()-.5)*.04:0)).toFixed(2);total=start+r.act;
      setScale(total);document.getElementById('act'+i).textContent=r.act.toFixed(2);
      chEl.querySelector('.tube i').style.height=(78-ease*8)+'%';
-     if(k<1)requestAnimationFrame(step);else res();})(performance.now());});
+     if(k<1)setTimeout(()=>step(performance.now()),30);else res();})(performance.now());});
   }
   chEl.classList.remove('active');
  }
  const ERRKO={estop:'비상정지가 눌려 있습니다',no_flow:'무게가 늘지 않습니다 — 원액 병과 튜브를 확인하세요',scale_timeout:'저울 응답이 없습니다',overshoot:'목표보다 많이 들어갔습니다',timeout:'조제 시간이 너무 깁니다',busy:'기기가 다른 작업 중입니다',stopped:'정지했습니다'};
  if(failed){st.textContent='중단 · '+(ERRKO[failed.code]||failed.message);toast('조제 중단 — '+(ERRKO[failed.code]||failed.message));}
  else{const err=Math.max(...rows.map(r=>Math.abs(r.act-r.g)/r.g*100));
-  st.textContent=`완료 · 최대 오차 ${err.toFixed(1)}%${DEV.info?' · 실제 기기':''}`;toast('조제 완료 — 라벨을 출력하고 조제관리사 확인을 받으세요');}
+  st.textContent=`완료 · 최대 오차 ${err.toFixed(1)}%${DEV.info?' · 실제 기기':''}`;recordSale(rows,err);toast('조제 완료 — 라벨을 출력하고 조제관리사 확인을 받으세요');}
  running=false;btn.disabled=false;stopB.style.display='none';
 }
 document.getElementById('mRun').onclick=runMachine;
 document.getElementById('mStop').onclick=()=>{devSend({cmd:'stop'}).catch(()=>{});};
 document.getElementById('mSerial').onclick=devConnect;
 
+/* ══ 라벨·판매내역 (2026-12-15) ══
+   INGR: 향별 전성분(표시 순서대로). 비어 있으면 라벨에 '입력 필요'로 나오고 화면에 경고한다.
+   출처 후보: 드라이브 「상품정보고시 제품상세입력」, 카탈로그 상세 jpg — 확정본을 받아 채운다. */
+const INGR={};
+const LBL_KEY='shifti_label_v1',SALES_KEY='shifti_sales_v1';
+const LBL_DEF={size:'62x40',chk:'',exp:'개봉 후 12개월 이내 사용 (사용기한 확정 전)',maker:'맞춤형화장품판매업자 ㈜메디센츠 · 경기도 구리시 갈매순환로 154, A동 1038호',tel:'070-4365-4807'};
+let LAST=null;
+function lblCfg(){try{return {...LBL_DEF,...JSON.parse(localStorage.getItem(LBL_KEY)||'{}')}}catch(e){return {...LBL_DEF}}}
+function initLabelSettings(){const c=lblCfg();const map={lsSize:'size',lsChk:'chk',lsExp:'exp',lsMaker:'maker',lsTel:'tel'};
+ Object.entries(map).forEach(([id,k])=>{const el=document.getElementById(id);el.value=c[k];el.onchange=el.oninput=()=>{const cc=lblCfg();cc[k]=el.value;localStorage.setItem(LBL_KEY,JSON.stringify(cc));drawLabel();};});}
+function mergedIngr(b){const lists=b.parts.map(p=>INGR[p.code]);if(lists.some(l=>!l||!l.length))return null;
+ const out=[];lists.forEach(l=>l.forEach(x=>{if(!out.includes(x))out.push(x);}));return out;}
+function fmtDate(d){return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
+function lotNo(d,b){return String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'-'+b.code.slice(3,7);}
+function labelHTML(b,ml,lot,date){const c=lblCfg(),ing=mergedIngr(b);
+ return `<div class="lbl${c.size==='50x30'?' s50':''}"><div class="t"><span>SHIFTI BLEND</span><span>${ml}ml</span></div>
+  <div class="n">${esc(b.name)}</div><div class="c">${b.parts.map(p=>BY[p.code].ko+' '+p.pct+'%').join(' · ')}</div>
+  <div>식별번호 ${lot||'조제 후 부여'} · 조제 ${date?fmtDate(date):'—'} · ${b.code}</div>
+  <div class="i">[전성분] ${ing?ing.join(', '):'구성 향 전성분 데이터 입력 필요'}</div>
+  <div class="f">${esc(c.exp)} · ${esc(c.maker)} · ${esc(c.tel)}${c.chk?' · 조제관리사 '+esc(c.chk):''}</div></div>`;}
+function drawLabel(){const {b}=curPlan();const ml=SIZES[mSize].ml;
+ document.getElementById('mLabel').innerHTML=labelHTML(b,ml,LAST&&LAST.blendId===b.id?LAST.lot:null,LAST&&LAST.blendId===b.id?LAST.date:null);
+ const c=lblCfg();document.getElementById('pageSize').textContent=c.size==='50x30'?'@page{size:50mm 30mm;margin:0}':'@page{size:62mm 40mm;margin:0}';
+ const w=[];if(!mergedIngr(b))w.push('전성분 데이터가 없어 라벨이 완성되지 않았습니다 (INGR 입력 필요)');if(!c.chk)w.push('조제관리사 이름을 설정에 넣어 주세요');if(!LAST||LAST.blendId!==b.id)w.push('조제를 마치면 식별번호가 붙습니다');
+ document.getElementById('lblWarn').textContent=w.join(' · ');
+ document.getElementById('mCnt').textContent='('+sales().length+')';}
+function sales(){try{return JSON.parse(localStorage.getItem(SALES_KEY))||[]}catch(e){return []}}
+function recordSale(rows,err){const {b}=curPlan();const d=new Date(),lot=lotNo(d,b),c=lblCfg();
+ LAST={blendId:b.id,lot,date:d};
+ const rec={일시:d.toLocaleString('sv-SE').replace('T',' '),식별번호:lot,블렌드코드:b.code,블렌드명:b.name,용량ml:SIZES[mSize].ml,
+  구성:b.parts.map(p=>BY[p.code].ko+' '+p.pct+'%').join(' / '),목표g:rows.map(r=>r.g.toFixed(2)).join(' / '),실제g:rows.map(r=>(+r.act).toFixed(2)).join(' / '),
+  최대오차pct:err.toFixed(1),조제방식:DEV.info?'기기 '+DEV.info.fw:'시뮬레이션',상태출처:b.state?b.state.source:'질문',
+  상태:b.state?`밝기 ${b.state.v} 에너지 ${b.state.a} 긴장 ${b.state.s}`:'',조제관리사:c.chk||''};
+ const a=sales();a.push(rec);localStorage.setItem(SALES_KEY,JSON.stringify(a.slice(-2000)));drawLabel();}
+function downloadCsv(){const a=sales();if(!a.length){toast('아직 조제 기록이 없습니다');return;}
+ const cols=Object.keys(a[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\ufeff'+[cols.map(q).join(','),...a.map(r=>cols.map(k=>q(r[k])).join(','))].join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const d=new Date();
+ const el=document.createElement('a');el.href=url;el.download=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_블렌드_판매내역.csv`;el.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.getElementById('mPrint').onclick=()=>{const {b}=curPlan();document.getElementById('printArea').innerHTML=labelHTML(b,SIZES[mSize].ml,LAST&&LAST.blendId===b.id?LAST.lot:null,LAST&&LAST.blendId===b.id?LAST.date:null);window.print();};
+document.getElementById('mCsv').onclick=downloadCsv;
+initLabelSettings();
+
 /* ══ ROUTER ══ */
 function route(){
  const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split('/');
- const map={'':'home',create:'create',compose:'compose',result:'result',blend:'detail',library:'library',mine:'mine',machine:'machine',start:'library'};
+ const map={'':'home',create:'create',compose:'compose',result:'result',blend:'detail',library:'library',mine:'mine',machine:'machine',start:'library',fromlab:'compose'};
  const v=map[r]??'home';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('nav.menu a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='blend'&&a.dataset.r==='create')||(r==='result'&&a.dataset.r==='create')));
  document.getElementById('menu').classList.remove('open');
  if(v==='create')renderQ();
+ if(r==='fromlab'&&!fromLab())return;
  if(v==='compose')runCompose();
  if(v==='result')renderResult();
  if(v==='detail')renderDetail(decodeURIComponent(arg||''));
