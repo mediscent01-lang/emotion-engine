@@ -246,7 +246,7 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
 .lbl .t{display:flex;justify-content:space-between;font-size:.95em;letter-spacing:.06em}
 .lbl .n{font-size:1.75em;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .lbl .c{font-weight:500}
-.lbl .i{color:#333;flex:1;overflow:hidden}
+.lbl .i{color:#333;flex:none}
 .lbl .f{color:#555;font-size:.9em;border-top:.2mm solid #999;padding-top:.5mm}
 .lblwrap{overflow-x:auto;padding:4px 0}
 .lblset{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;color:var(--ink3)}
@@ -977,15 +977,34 @@ document.getElementById('mSerial').onclick=devConnect;
 /* ══ 라벨·판매내역 (2026-12-15) ══
    INGR: 향별 전성분(표시 순서대로). 비어 있으면 라벨에 '입력 필요'로 나오고 화면에 경고한다.
    출처 후보: 드라이브 「상품정보고시 제품상세입력」, 카탈로그 상세 jpg — 확정본을 받아 채운다. */
-const INGR={};
+/* 출처(2026-12-15 대조): 카카오 상품등록표 v2 「정보고시」 + 단상자·스티커 인쇄본
+   앤 = 50ml 단상자(정제수 포함, 등록표엔 빠짐) · 선릿윈도우 = 50ml 단상자(등록표와 같음)
+   제인·뉴리프 = 30ml 동봉 스티커(알레르기 성분만 인쇄) 앞에 에탄올·향료를 붙인 안 · 아리랑 = 30ml 단상자 */
+const INGR={
+ "AnnE":["에탄올","향료","정제수","리모넨","헥실신남알","시트랄","리날룰","제라니올"],
+ "Foggy Study":["에탄올","향료","리모넨"],
+ "Who am I":["에탄올","향료","리날룰","리모넨","제라니올","시트로넬올","시트랄"],
+ "The Great":["에탄올","향료","리모넨","리날룰","시트랄","쿠마린","시트로넬올","제라니올"],
+ "Red Tara":["에탄올","향료","알파-아이소메틸아이오논","시트로넬올","제라니올","유제놀","리날룰","리모넨","시트랄"],
+ "말괄량이":["에탄올","향료","리모넨","리날룰","시트로넬올","제라니올","시트랄","벤질벤조에이트"],
+ "Jane":["에탄올","향료","시트랄","시트로넬올","유제놀","제라니올","리모넨","리날룰"],
+ "New Leaf":["에탄올","향료","알파-아이소메틸아이오논","시트랄","시트로넬올","제라니올","헥실신남알","하이드록시시트로넬알","리모넨","리날룰"],
+ "Secret Garden":["에탄올","향료","정제수","헥실신남알","에칠헥실메톡시신나메이트","리날룰","리모넨","시트로넬올","제라니올","하이드록시시트로넬알","당근씨오일(260ppm)","시트랄"],
+ "Violet Hill":["에탄올","향료","정제수","리날룰","리모넨","에칠헥실메톡시신나메이트","쿠마린","귤오일(137ppm)","시트랄"],
+ "Sunlit Window":["에탄올","향료","정제수","에칠헥실메톡시신나메이트","리모넨","헥실신남알","리날룰","편백목부오일(88ppm)","시트랄"],
+ "Urban Forest":["에탄올","향료","정제수","헥실신남알","에칠헥실메톡시신나메이트","유제놀","리날룰","하이드록시시트로넬알","제라니올","로부르참나무목부추출물(41ppm)","리모넨","벤질알코올"],
+ "Arirang":["에탄올","향료","헥실신남알","리모넨","리날룰","쿠마린","제라니올","시트랄","시트로넬올"]};
 const LBL_KEY='shifti_label_v1',SALES_KEY='shifti_sales_v1';
 const LBL_DEF={size:'62x40',chk:'',exp:'개봉 후 12개월 이내 사용 (사용기한 확정 전)',maker:'맞춤형화장품판매업자 ㈜메디센츠 · 경기도 구리시 갈매순환로 154, A동 1038호',tel:'070-4365-4807'};
 let LAST=null;
 function lblCfg(){try{return {...LBL_DEF,...JSON.parse(localStorage.getItem(LBL_KEY)||'{}')}}catch(e){return {...LBL_DEF}}}
 function initLabelSettings(){const c=lblCfg();const map={lsSize:'size',lsChk:'chk',lsExp:'exp',lsMaker:'maker',lsTel:'tel'};
  Object.entries(map).forEach(([id,k])=>{const el=document.getElementById(id);el.value=c[k];el.onchange=el.oninput=()=>{const cc=lblCfg();cc[k]=el.value;localStorage.setItem(LBL_KEY,JSON.stringify(cc));drawLabel();};});}
-function mergedIngr(b){const lists=b.parts.map(p=>INGR[p.code]);if(lists.some(l=>!l||!l.length))return null;
- const out=[];lists.forEach(l=>l.forEach(x=>{if(!out.includes(x))out.push(x);}));return out;}
+function mergedIngr(b){if(b.parts.some(p=>!INGR[p.code]))return null;
+ const order=[],ppm={};const BASE=['에탄올','향료','정제수'];
+ b.parts.forEach(p=>INGR[p.code].forEach(x=>{const m=x.match(/^(.+)\((\d+)ppm\)$/);const n=m?m[1]:x;if(!order.includes(n))order.push(n);if(m)ppm[n]=(ppm[n]||0)+(+m[2])*p.pct/100;}));
+ const out=[...BASE.filter(x=>order.includes(x)),...order.filter(x=>!BASE.includes(x))];
+ return out.map(n=>ppm[n]!=null?n+'('+Math.max(1,Math.round(ppm[n]))+'ppm)':n);}
 function fmtDate(d){return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
 function lotNo(d,b){return String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'-'+b.code.slice(3,7);}
 function labelHTML(b,ml,lot,date){const c=lblCfg(),ing=mergedIngr(b);
@@ -994,10 +1013,11 @@ function labelHTML(b,ml,lot,date){const c=lblCfg(),ing=mergedIngr(b);
   <div>식별번호 ${lot||'조제 후 부여'} · 조제 ${date?fmtDate(date):'—'} · ${b.code}</div>
   <div class="i">[전성분] ${ing?ing.join(', '):'구성 향 전성분 데이터 입력 필요'}</div>
   <div class="f">${esc(c.exp)} · ${esc(c.maker)} · ${esc(c.tel)}${c.chk?' · 조제관리사 '+esc(c.chk):''}</div></div>`;}
+function fitLbl(root){root.querySelectorAll('.lbl').forEach(el=>{el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollHeight>el.clientHeight+1&&f>6.92){f-=.25;el.style.fontSize=f+'px';}el.dataset.over=el.scrollHeight>el.clientHeight+1?'1':'';});}
 function drawLabel(){const {b}=curPlan();const ml=SIZES[mSize].ml;
- document.getElementById('mLabel').innerHTML=labelHTML(b,ml,LAST&&LAST.blendId===b.id?LAST.lot:null,LAST&&LAST.blendId===b.id?LAST.date:null);
+ document.getElementById('mLabel').innerHTML=labelHTML(b,ml,LAST&&LAST.blendId===b.id?LAST.lot:null,LAST&&LAST.blendId===b.id?LAST.date:null);fitLbl(document.getElementById('mLabel'));
  const c=lblCfg();document.getElementById('pageSize').textContent=c.size==='50x30'?'@page{size:50mm 30mm;margin:0}':'@page{size:62mm 40mm;margin:0}';
- const w=[];if(!mergedIngr(b))w.push('전성분 데이터가 없어 라벨이 완성되지 않았습니다 (INGR 입력 필요)');if(!c.chk)w.push('조제관리사 이름을 설정에 넣어 주세요');if(!LAST||LAST.blendId!==b.id)w.push('조제를 마치면 식별번호가 붙습니다');
+ const w=[];if(document.querySelector('#mLabel .lbl').dataset.over)w.push('전성분이 길어 글자가 5pt보다 작아집니다 — 62×40mm 라벨을 쓰세요');if(!mergedIngr(b))w.push('전성분 데이터가 없어 라벨이 완성되지 않았습니다 (INGR 입력 필요)');if(!c.chk)w.push('조제관리사 이름을 설정에 넣어 주세요');if(!LAST||LAST.blendId!==b.id)w.push('조제를 마치면 식별번호가 붙습니다');
  document.getElementById('lblWarn').textContent=w.join(' · ');
  document.getElementById('mCnt').textContent='('+sales().length+')';}
 function sales(){try{return JSON.parse(localStorage.getItem(SALES_KEY))||[]}catch(e){return []}}
@@ -1013,7 +1033,7 @@ function downloadCsv(){const a=sales();if(!a.length){toast('아직 조제 기록
  const csv='\ufeff'+[cols.map(q).join(','),...a.map(r=>cols.map(k=>q(r[k])).join(','))].join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const d=new Date();
  const el=document.createElement('a');el.href=url;el.download=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_블렌드_판매내역.csv`;el.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-document.getElementById('mPrint').onclick=()=>{const {b}=curPlan();document.getElementById('printArea').innerHTML=labelHTML(b,SIZES[mSize].ml,LAST&&LAST.blendId===b.id?LAST.lot:null,LAST&&LAST.blendId===b.id?LAST.date:null);window.print();};
+document.getElementById('mPrint').onclick=()=>{const {b}=curPlan();document.getElementById('printArea').innerHTML=labelHTML(b,SIZES[mSize].ml,LAST&&LAST.blendId===b.id?LAST.lot:null,LAST&&LAST.blendId===b.id?LAST.date:null);const pa=document.getElementById('printArea');pa.style.cssText='display:block;position:fixed;left:-9999px';fitLbl(pa);pa.style.cssText='';window.print();};
 document.getElementById('mCsv').onclick=downloadCsv;
 initLabelSettings();
 
