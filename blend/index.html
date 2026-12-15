@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHIFTI Blend Lab — 지금의 마음을 향으로</title>
+<meta name="description" content="SHIFTI 13향을 나만의 비율로 섞는 감정 조향소. 몇 가지 질문에 답하면 세 가지 블렌드를 만들어 드립니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --ink:#111;--ink2:#555;--ink3:#8a8a8a;--line:#e6e6e3;--bg:#fff;--soft:#f4f4f1;--soft2:#ecebe6;
+  --accent:#111;--r:4px;--pad:clamp(18px,4vw,48px);
+  --g1:#f6d8b8;--g2:#e9c9e6;--g3:#cfd6f2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--pad)}
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.top.scrolled{border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.02em;display:flex;gap:8px;align-items:baseline}
+.logo small{font-weight:400;color:var(--ink3);font-size:12px;letter-spacing:.08em}
+nav.menu{display:flex;gap:clamp(14px,2.4vw,32px);font-size:15px}
+nav.menu a{position:relative;padding:4px 0}
+nav.menu a.on::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:1.5px;background:var(--ink)}
+.menu-btn{display:none;font-size:14px;border:1px solid var(--line);padding:6px 12px;border-radius:99px}
+@media(max-width:760px){nav.menu{display:none;position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;gap:0;border-bottom:1px solid var(--line)}
+  nav.menu.open{display:flex}nav.menu a{padding:16px var(--pad);border-top:1px solid var(--line)}nav.menu a.on::after{display:none}.menu-btn{display:block}}
+/* type */
+.display{font-size:clamp(40px,7.2vw,104px);line-height:1.02;letter-spacing:-.045em;font-weight:500}
+.h2{font-size:clamp(30px,4.6vw,64px);line-height:1.06;letter-spacing:-.04em;font-weight:500}
+.h3{font-size:clamp(20px,2.2vw,28px);line-height:1.2;letter-spacing:-.03em;font-weight:500}
+.lead{font-size:clamp(15px,1.3vw,18px);color:var(--ink2);max-width:46ch}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.tag{display:inline-block;font-size:11px;letter-spacing:.06em;border:1px solid var(--line);padding:2px 8px;border-radius:99px;color:var(--ink2)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:15px 26px;border-radius:var(--r);font-size:15px;font-weight:500;transition:transform .15s,opacity .15s}
+.btn:hover{opacity:.86}.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.light{background:#fff;color:var(--ink)}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.link{display:inline-flex;gap:6px;align-items:center;font-size:15px;border-bottom:1px solid currentColor;padding-bottom:1px}
+.arrow::after{content:'→';transition:transform .2s;display:inline-block}
+a:hover .arrow::after,.btn:hover .arrow::after,.arrow:hover::after{transform:translateX(3px)}
+section{padding:clamp(56px,9vw,128px) 0}
+.view{display:none}.view.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* HERO */
+.hero{padding-top:clamp(28px,5vw,64px);padding-bottom:0}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:28px}
+.hero .display{max-width:12ch}
+.hero-actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:28px}
+.lab{position:relative;margin-top:clamp(28px,5vw,56px);background:linear-gradient(180deg,#fafaf8 0%,#f1f1ee 100%);border-radius:var(--r);overflow:hidden;aspect-ratio:16/7;min-height:260px}
+.lab svg{position:absolute;inset:0;width:100%;height:100%}
+.lab-cap{position:absolute;left:20px;bottom:16px;font-size:12px;color:var(--ink3);letter-spacing:.04em}
+.lab-live{position:absolute;right:20px;top:16px;font-size:12px;background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:99px;display:flex;gap:8px;align-items:center}
+.lab-live i{width:7px;height:7px;border-radius:50%;background:#2fa36b;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* PROMPT BAND */
+.band{position:relative;padding-block:clamp(64px,10vw,140px);background:
+  radial-gradient(60% 90% at 10% 20%,var(--g1),transparent 70%),
+  radial-gradient(55% 80% at 85% 30%,var(--g2),transparent 70%),
+  radial-gradient(60% 90% at 55% 100%,var(--g3),transparent 70%),#f7f2ee;overflow:hidden}
+.band::before{content:'';position:absolute;inset:-20%;background:inherit;filter:blur(40px);animation:drift 18s ease-in-out infinite alternate;opacity:.6}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.06)}}
+.band .wrap{position:relative}
+.band .chip{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2)}
+.band .chip b{font-weight:500;color:var(--ink)}
+.typed{font-size:clamp(34px,6vw,84px);line-height:1.05;letter-spacing:-.045em;font-weight:500;margin:18px 0 26px;min-height:2.2em}
+.typed .caret{display:inline-block;width:.06em;height:.9em;background:var(--ink);margin-left:.04em;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+.ask{display:flex;gap:10px;max-width:760px;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.06);border-radius:99px;padding:6px 6px 6px 22px;backdrop-filter:blur(6px)}
+.ask input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;outline:none;min-width:0}
+.ask button{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:18px;flex:none}
+.band p.sub{margin-top:14px;font-size:13px;color:var(--ink2)}
+
+/* PRODUCT CARDS */
+.split{display:grid;grid-template-columns:1fr;gap:32px}
+@media(min-width:900px){.split{grid-template-columns:1fr 1.5fr;align-items:end}}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.cards::-webkit-scrollbar{height:0}
+.card{scroll-snap-align:start;display:flex;flex-direction:column;gap:12px}
+.card .ph{aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--soft);position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .ph img{transform:scale(1.03)}
+.card h4{font-size:16px;font-weight:500}
+.card p{font-size:14px;color:var(--ink2)}
+.feature{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
+@media(min-width:900px){.feature{grid-template-columns:1.1fr 1fr;gap:64px}.feature.rev>:first-child{order:2}}
+.feature .ph{border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;background:var(--soft)}
+.feature .ph img{width:100%;height:100%;object-fit:cover}
+.price{font-size:15px;margin:18px 0 24px}
+.dark{background:#0f2a2e;color:#fff}
+.dark .lead{color:rgba(255,255,255,.72)}
+/* library grid */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px 16px;margin-top:40px}
+.sc{display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.sc .ph{aspect-ratio:1;border-radius:var(--r);position:relative;overflow:hidden}
+.sc .ph img{position:absolute;inset:8% 18%;width:64%;height:84%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s}
+.sc:hover .ph img{transform:translateY(-4px)}
+.sc h4{font-size:16px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.sc h4 span{font-weight:400;color:var(--ink3);font-size:13px}
+.sc p{font-size:13.5px;color:var(--ink2);line-height:1.5}
+.sc .row{display:flex;gap:14px;font-size:13px;margin-top:2px}
+.sc .row a{border-bottom:1px solid currentColor}
+.sizes{display:flex;gap:28px;flex-wrap:wrap;font-size:15px;margin:20px 0 28px}
+.sizes b{font-weight:500}
+footer{border-top:1px solid var(--line);padding:40px 0 60px;font-size:13px;color:var(--ink3)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* CREATE FLOW */
+.flow{min-height:calc(100vh - 64px);display:flex;flex-direction:column}
+.flow>.wrap{width:100%}
+body{overflow-x:hidden}
+.progress{height:2px;background:var(--line);position:relative}
+.progress i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:width .4s ease}
+.q{flex:1;padding-block:clamp(40px,8vw,96px)}
+.q .step{font-size:13px;color:var(--ink3);margin-bottom:18px}
+.q h2{font-size:clamp(30px,4.6vw,60px);line-height:1.08;letter-spacing:-.04em;font-weight:500;max-width:18ch}
+.q .hint{margin-top:14px;color:var(--ink2);font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:36px;max-width:980px}
+.opt{text-align:left;border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;transition:border-color .15s,background .15s;display:flex;flex-direction:column;gap:4px;min-height:84px}
+.opt:hover{border-color:#bbb}
+.opt.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.opt.on small{color:rgba(255,255,255,.7)}
+.opt b{font-weight:500;font-size:16px}
+.opt small{font-size:13px;color:var(--ink3)}
+.opt .dot{width:10px;height:10px;border-radius:50%;margin-bottom:6px}
+textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1.5px solid var(--ink);font:inherit;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.02em;padding:10px 0;resize:none;outline:none;background:transparent;min-height:2.6em}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.examples button{font-size:13px;border:1px solid var(--line);padding:7px 12px;border-radius:99px;color:var(--ink2)}
+.examples button:hover{border-color:var(--ink);color:var(--ink)}
+.navrow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-block:18px;position:sticky;bottom:0;background:#fff}
+.back{font-size:15px;color:var(--ink2)}
+
+/* COMPOSING */
+.composing{min-height:calc(100vh - 64px);display:grid;place-items:center;text-align:center;padding-block:40px}
+.composing .h2{margin-bottom:12px}
+.chan{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:180px;margin:36px auto 20px}
+.chan i{width:clamp(10px,2.4vw,22px);border-radius:2px 2px 0 0;background:var(--soft2);transition:height .5s ease,background .5s}
+.chan-label{display:flex;gap:6px;justify-content:center;font-size:10px;color:var(--ink3)}
+.chan-label span{width:clamp(10px,2.4vw,22px);text-align:center}
+.log{font-size:13px;color:var(--ink2);min-height:1.5em;font-variant-numeric:tabular-nums}
+
+/* RESULT */
+.res-head{padding-block:clamp(40px,7vw,88px) 24px}
+.variants{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.variants{grid-template-columns:repeat(3,1fr)}}
+.vcard{border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:16px;transition:border-color .2s,transform .2s;cursor:pointer;background:#fff}
+.vcard:hover{border-color:#aaa;transform:translateY(-2px)}
+.vcard .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);letter-spacing:.06em}
+.vstage{aspect-ratio:1/1;border-radius:var(--r);display:grid;place-items:center;position:relative;overflow:hidden}
+.vcard h3{font-size:24px;font-weight:500;letter-spacing:-.03em;line-height:1.2}
+.vcard .desc{font-size:14px;color:var(--ink2)}
+.ratio{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.ratio i{height:100%}
+.comp{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.comp div{display:flex;justify-content:space-between;gap:8px}
+.comp span.n{display:flex;gap:8px;align-items:center}
+.comp span.n::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c)}
+.comp b{font-weight:500;font-variant-numeric:tabular-nums}
+/* bottle */
+.bottle{position:relative;width:38%;aspect-ratio:3/5;filter:drop-shadow(0 18px 24px rgba(0,0,0,.12))}
+.bottle .cap{position:absolute;left:28%;right:28%;top:0;height:22%;background:linear-gradient(90deg,#111,#3a3a3a 45%,#111);border-radius:3px 3px 1px 1px}
+.bottle .neck{position:absolute;left:36%;right:36%;top:21%;height:5%;background:#d9d9d6}
+.bottle .glass{position:absolute;left:0;right:0;top:25%;bottom:0;border-radius:6px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.08);overflow:hidden;box-shadow:inset 6px 0 14px rgba(255,255,255,.7),inset -8px 0 18px rgba(0,0,0,.05)}
+.bottle .liquid{position:absolute;left:6%;right:6%;bottom:5%;top:12%;border-radius:3px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.bottle .liquid i{display:block;width:100%;transition:height .8s ease}
+.bottle .label{position:absolute;left:14%;right:14%;top:34%;background:#fff;border-radius:2px;padding:7% 6%;font-size:clamp(7px,.8vw,10px);line-height:1.25;color:#111;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.bottle .label b{display:block;font-weight:600;font-size:1.25em;letter-spacing:-.02em;margin-bottom:3px;word-break:keep-all}
+.bottle .label em{font-style:normal;color:#777;display:block}
+.bottle.big{width:min(42%,250px)}
+.bottle.big .label{font-size:clamp(9px,1.1vw,12px)}
+
+/* DETAIL */
+.detail{display:grid;grid-template-columns:1fr;gap:40px;padding-block:clamp(32px,6vw,72px)}
+@media(min-width:960px){.detail{grid-template-columns:1fr 1fr;gap:72px}}
+.stage{border-radius:var(--r);aspect-ratio:1;display:grid;place-items:center;position:sticky;top:84px}
+@media(max-width:959px){.stage{position:relative;top:0;aspect-ratio:4/3}}
+.panel h1{font-size:clamp(34px,4.6vw,56px);font-weight:500;letter-spacing:-.04em;line-height:1.05}
+.panel .code{font-size:13px;color:var(--ink3);margin:10px 0 18px;font-variant-numeric:tabular-nums}
+.block{border-top:1px solid var(--line);padding:22px 0}
+.block h5{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:500;margin-bottom:14px}
+.pyr{display:grid;grid-template-columns:64px 1fr;gap:8px 14px;font-size:14.5px}
+.pyr dt{color:var(--ink3)}
+.tune{display:flex;flex-direction:column;gap:16px}
+.tune .row{display:grid;grid-template-columns:120px 1fr 48px 28px;gap:12px;align-items:center;font-size:14px}
+.tune .row span.n{display:flex;gap:8px;align-items:center}
+.tune .row span.n::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.tune input[type=range]{width:100%;accent-color:var(--ink)}
+.tune .x{color:var(--ink3);font-size:18px;line-height:1}
+.tune select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:var(--r);padding:9px 10px;background:#fff}
+.sizesel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sizesel button{border:1px solid var(--line);border-radius:var(--r);padding:14px 10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.sizesel button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sizesel small{color:var(--ink3);font-size:12.5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.note{font-size:12.5px;color:var(--ink3);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* MINE */
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:32px}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:48px 24px;text-align:center;color:var(--ink2);margin-top:32px}
+
+/* MACHINE */
+.mach{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-block:clamp(32px,6vw,72px)}
+@media(min-width:1000px){.mach{grid-template-columns:1.5fr 1fr}}
+.rig{background:#f3f3f0;border-radius:var(--r);padding:20px;position:relative}
+.rig-head{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:12px}
+.rails{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:clamp(2px,.6vw,6px)}
+@media(max-width:600px){.ch small{font-size:8px;writing-mode:vertical-rl;min-height:4.5em}}
+.ch{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ch .tube{width:100%;aspect-ratio:1/4;border-radius:3px;background:#fff;border:1px solid #ddd;position:relative;overflow:hidden}
+.ch .tube i{position:absolute;left:0;right:0;bottom:0;transition:height .3s}
+.ch .valve{width:60%;height:8px;border-radius:2px;background:#ccc;transition:background .2s}
+.ch.active .valve{background:#2fa36b}
+.ch small{font-size:9.5px;color:var(--ink3);text-align:center;line-height:1.2;word-break:keep-all;min-height:2.4em}
+.scale{margin:22px auto 0;width:min(320px,80%);text-align:center}
+.scale .read{font-size:clamp(40px,6vw,64px);font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.scale .plate{height:10px;background:#222;border-radius:3px;margin-top:6px}
+.scale small{font-size:12px;color:var(--ink3)}
+.drop{position:absolute;width:6px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0}
+.console{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px}
+.console table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.console th,.console td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+.console th{font-weight:500;color:var(--ink3);font-size:12px}
+.console td.r,.console th.r{text-align:right}
+.console select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:var(--r);padding:10px;width:100%;background:#fff}
+.labelcard{border:1px solid #111;border-radius:2px;padding:14px 16px;font-size:12px;line-height:1.55;background:#fff}
+.labelcard b{font-size:16px;font-weight:600;display:block;letter-spacing:-.02em}
+.labelcard .sign{display:flex;justify-content:space-between;border-top:1px solid #ddd;margin-top:8px;padding-top:6px;color:#666}
+.conn{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.conn i{width:8px;height:8px;border-radius:50%;background:#bbb}
+.conn.ok i{background:#2fa36b}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a href="#/" class="logo">SHIFTI <small>BLEND LAB</small></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false">메뉴</button>
+    <nav class="menu" id="menu">
+      <a href="#/create" data-r="create">블렌드 만들기</a>
+      <a href="#/library" data-r="library">13향 라이브러리</a>
+      <a href="#/mine" data-r="mine">내 블렌드</a>
+      <a href="#/machine" data-r="machine">블렌딩 머신</a>
+      <a href="../" data-r="lab">감정 측정</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ═════ HOME ═════ -->
+<div class="view" id="v-home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <h1 class="display">지금의 마음을<br>향으로 조향합니다</h1>
+      </div>
+      <div class="hero-actions">
+        <a href="#/create" class="btn">나만의 블렌드 만들기 <span class="arrow"></span></a>
+        <a href="#/library" class="link">13향 라이브러리 보기 <span class="arrow"></span></a>
+      </div>
+      <div class="lab" id="heroLab" aria-label="13개 향 채널이 한 병으로 조제되는 블렌딩 머신 그림">
+        <div class="lab-live"><i></i><span id="heroLive">CH 07 · 제인 · 8.42 g</span></div>
+        <div class="lab-cap">SHIFTI 블렌딩 머신 — 13향 채널 · 0.01 g 정밀 저울 · 인사동 쌈지길</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="margin-top:clamp(56px,9vw,120px)">
+    <div class="wrap">
+      <div class="chip"><b>감정 조향 엔진</b><span class="tag">BETA</span></div>
+      <div class="typed" aria-live="polite"><span id="typed"></span><span class="caret"></span></div>
+      <p class="lead" style="margin-bottom:22px">SHIFTI에는 13개의 이야기가 있습니다. 당신의 지금을 한 문장으로 들려주면, 그 문장으로 세 가지 블렌드를 만들어 드립니다.</p>
+      <form class="ask" id="askForm" autocomplete="off">
+        <input id="askInput" placeholder="예) 비 오는 오후, 창가에서 숨 고르고 싶어요" aria-label="지금 마음을 한 문장으로">
+        <button aria-label="블렌드 만들기 시작">→</button>
+      </form>
+      <p class="sub">문장은 이 기기 안에서만 읽고 저장하지 않습니다.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <h2 class="h2">세상에 하나뿐인<br>감정의 향</h2>
+        <p class="lead" style="margin-top:20px">SHIFTI 블렌드 랩은 13향을 당신만의 비율로 섞는 감정 조향소입니다. 질문 몇 개로 블렌드를 만들고, 비율을 직접 다듬고, 매장의 블렌딩 머신에서 한 병으로 받아 가세요.</p>
+        <a href="#/create" class="link" style="margin-top:24px">시작하기 <span class="arrow"></span></a>
+      </div>
+      <div class="cards" id="homeCards"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap feature">
+      <div class="ph"><img src="../assets/photo-main_img005.jpg" alt="빛이 굴절되는 청록 표면 위의 SHIFTI 병들" loading="lazy"></div>
+      <div>
+        <h2 class="h2">나만의 블렌드<br>만들기</h2>
+        <p class="lead" style="margin-top:20px">지금 마음, 바라는 것, 쓰는 때, 좋아하는 결. 여섯 가지 질문에 답하면 13향 중 2~3가지를 섞은 블렌드 세 가지를 제안합니다. 마음에 드는 하나를 골라 비율을 다듬으세요.</p>
+        <p class="price">10ml <b>32,000원</b>부터</p>
+        <a href="#/create" class="btn">블렌드 만들기 <span class="arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="wrap feature rev">
+      <div class="ph"><img src="../assets/photo-main_img004.jpg" alt="따뜻한 역광 속 향수병 실루엣" loading="lazy"></div>
+      <div>
+        <h2 class="h2">몸이 먼저 말하는<br>지금의 상태</h2>
+        <p class="lead" style="margin-top:20px">휴대폰 카메라로 30초 맥박을 재거나 5초 동안 표정을 읽으면 블렌드가 더 정확해집니다. 영상과 사진은 저장하지 않습니다. 매장에서는 측정 장비로도 함께 볼 수 있습니다.</p>
+        <a href="../" class="btn light" style="margin-top:28px">감정 측정하러 가기 <span class="arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="split" style="align-items:end">
+        <h2 class="h2">13향 라이브러리에서<br>시작하기</h2>
+        <p class="lead">SHIFTI의 13향은 그대로도 완성된 향이고, 블렌드의 재료이기도 합니다. 마음에 드는 향을 골라 다른 향을 더해 보세요.</p>
+      </div>
+      <div class="lib" id="homeLib"></div>
+      <div style="margin-top:36px"><a href="#/library" class="link">전체 라이브러리 <span class="arrow"></span></a></div>
+    </div>
+  </section>
+
+  <section style="background:var(--soft)">
+    <div class="wrap split">
+      <div>
+        <h2 class="h2">좋아하는 블렌드,<br>언제든 다시</h2>
+        <p class="lead" style="margin-top:20px">만든 블렌드는 블렌드 코드로 남습니다. 매장에서 코드를 보여 주면 같은 비율로 다시 조제해 드립니다.</p>
+        <div class="sizes" id="homeSizes"></div>
+        <a href="#/mine" class="btn ghost">내 블렌드 보기 <span class="arrow"></span></a>
+      </div>
+      <div class="feature" style="grid-template-columns:1fr">
+        <div class="ph"><img src="../assets/photo-main_img006.jpg" alt="물결 유리 위의 SHIFTI 병 두 개" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═════ CREATE ═════ -->
+<div class="view" id="v-create">
+  <div class="flow">
+    <div class="progress"><i id="prog"></i></div>
+    <div class="wrap q" id="qBox"></div>
+    <div class="wrap navrow">
+      <button class="back" id="qBack">← 이전</button>
+      <button class="btn" id="qNext">다음 <span class="arrow"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════ COMPOSING ═════ -->
+<div class="view" id="v-compose">
+  <div class="wrap composing">
+    <div>
+      <p class="eyebrow">COMPOSING</p>
+      <h2 class="h2" style="margin-top:14px">당신의 블렌드를<br>조향하고 있습니다</h2>
+      <div class="chan" id="chan"></div>
+      <div class="chan-label" id="chanLbl"></div>
+      <p class="log" id="clog" style="margin-top:22px"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═════ RESULT ═════ -->
+<div class="view" id="v-result">
+  <div class="wrap">
+    <div class="res-head">
+      <p class="eyebrow">YOUR THREE BLENDS</p>
+      <h1 class="h2" style="margin-top:14px" id="resTitle">세 가지 블렌드가<br>만들어졌습니다</h1>
+      <p class="lead" style="margin-top:16px" id="resLead"></p>
+    </div>
+    <div class="variants" id="variants"></div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin:36px 0 96px">
+      <a href="#/create" class="link">질문 다시 하기 <span class="arrow"></span></a>
+      <a href="../" class="link">맥박·표정으로 더 정확하게 <span class="arrow"></span></a>
+    </div>
+  </div>
+</div>
+
+<!-- ═════ DETAIL ═════ -->
+<div class="view" id="v-detail">
+  <div class="wrap detail">
+    <div><div class="stage" id="dStage"></div></div>
+    <div class="panel" id="dPanel"></div>
+  </div>
+</div>
+
+<!-- ═════ LIBRARY ═════ -->
+<div class="view" id="v-library">
+  <section style="padding-bottom:0">
+    <div class="wrap split" style="align-items:end">
+      <h1 class="h2">13향 라이브러리</h1>
+      <p class="lead">각 향은 그대로 완성된 향수이자 블렌드의 재료입니다. ‘이 향으로 시작’을 누르면 그 향을 바탕으로 비율을 조정할 수 있습니다.</p>
+    </div>
+  </section>
+  <section style="padding-top:0"><div class="wrap"><div class="lib" id="libAll"></div></div></section>
+</div>
+
+<!-- ═════ MINE ═════ -->
+<div class="view" id="v-mine">
+  <section>
+    <div class="wrap">
+      <h1 class="h2">내 블렌드</h1>
+      <p class="lead" style="margin-top:16px">이 기기에 저장한 블렌드입니다. 매장에서 블렌드 코드를 보여 주면 같은 비율로 다시 조제해 드립니다.</p>
+      <div id="mineList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ═════ MACHINE ═════ -->
+<div class="view" id="v-machine">
+  <div class="wrap">
+    <div style="padding-top:clamp(32px,6vw,72px)">
+      <p class="eyebrow">STORE CONSOLE</p>
+      <h1 class="h2" style="margin-top:12px">블렌딩 머신</h1>
+      <p class="lead" style="margin-top:14px">블렌드를 고르면 채널별 무게를 계산해 순서대로 조제합니다. 기기가 연결되지 않으면 화면 시뮬레이션으로 동작합니다.</p>
+    </div>
+    <div class="mach">
+      <div class="rig" id="rig">
+        <div class="rig-head"><span>13 CHANNELS</span><span id="rigState">대기</span></div>
+        <div class="rails" id="rails"></div>
+        <div class="scale">
+          <div class="read" id="scaleRead">0.00<small style="font-size:.35em"> g</small></div>
+          <div class="plate"></div>
+          <small id="scaleSub">목표 — g</small>
+        </div>
+      </div>
+      <div class="console">
+        <div class="conn" id="conn"><i></i><span>시뮬레이션 모드</span></div>
+        <label style="font-size:13px;color:var(--ink3)">조제할 블렌드
+          <select id="mBlend" style="margin-top:6px"></select>
+        </label>
+        <div class="sizesel" id="mSize"></div>
+        <table><thead><tr><th>CH</th><th>향</th><th class="r">비율</th><th class="r">목표 g</th><th class="r">실제 g</th></tr></thead><tbody id="mTable"></tbody></table>
+        <div class="actions">
+          <button class="btn" id="mRun">조제 시작 <span class="arrow"></span></button>
+          <button class="btn ghost" id="mSerial">기기 연결</button>
+        </div>
+        <div class="labelcard" id="mLabel"></div>
+        <p class="note">조제는 맞춤형화장품조제관리사가 확인한 뒤 출고합니다. 무게 기준 비중 0.84 g/ml로 계산합니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer><div class="wrap"><span>© MEDISCENT · SHIFTI Blend Lab (시안)</span><span>인사동 쌈지길 · lab.mediscent.co.kr</span></div></footer>
+<div class="toast" id="toast"></div>
+
+<script src="../assets/assets.js"></script>
+<script>
+'use strict';
+/* ══ 데이터: v15 감정엔진의 13향 DB에서 블렌드에 필요한 값만 가져옴 (2026-12-15) ══ */
+const FAM={citrus:'시트러스',green:'그린·허브',floral:'플로럴',powdery:'파우더리',woody:'우디',musk:'머스크',amber_spice:'앰버·스파이스',fruity:'프루티'};
+const NOTE_FAMILY={'Lemon':'citrus','Yuzu':'citrus','Grapefruit':'citrus','Orange':'citrus','Sweet Orange':'citrus','Bergamot':'citrus','Elemi':'citrus','Mandarin':'citrus',
+ 'Lavender':'green','Soft Lavender':'green','Rosemary':'green','Peppermint':'green','Petitgrain':'green','Clary Sage':'green','Pine':'green','Green':'green','Violet Leaf':'green','Aqua':'green','Fennel':'green','Aromatic':'green','Angelica':'green','Thyme':'green',
+ 'Jasmine':'floral','Rose':'floral','Neroli':'floral','Magnolia':'floral','Narcissus':'floral','Lotus':'floral','Muguet':'floral','Mimosa':'powdery','Iris':'powdery',
+ 'Cedarwood':'woody','Woody':'woody','Sandalwood':'woody','Vetiver':'woody','Patchouli':'woody','Hinoki':'woody','Cashmere Wood':'woody',
+ 'Musk':'musk','Skin Musk':'musk','Amber':'amber_spice','Ambery':'amber_spice','Ambroxan':'amber_spice','Incense':'amber_spice','Benzoin':'amber_spice','Black Pepper':'amber_spice','Pink Pepper':'amber_spice','Cinnamon':'amber_spice','Spicy':'amber_spice','Clove':'amber_spice','Raspberry':'fruity'};
+const NOTE_KO={'Lemon':'레몬','Yuzu':'유자','Grapefruit':'자몽','Orange':'오렌지','Sweet Orange':'스위트 오렌지','Bergamot':'베르가못','Elemi':'엘레미','Mandarin':'만다린','Lavender':'라벤더','Soft Lavender':'소프트 라벤더','Rosemary':'로즈마리','Peppermint':'페퍼민트','Petitgrain':'페티그레인','Clary Sage':'클라리 세이지','Pine':'파인','Green':'그린','Violet Leaf':'바이올렛 리프','Aqua':'아쿠아','Fennel':'펜넬','Aromatic':'아로마틱','Angelica':'안젤리카','Thyme':'타임','Jasmine':'재스민','Rose':'로즈','Neroli':'네롤리','Magnolia':'매그놀리아','Narcissus':'수선화','Lotus':'로터스','Muguet':'은방울꽃','Mimosa':'미모사','Iris':'아이리스','Cedarwood':'시더우드','Woody':'우디','Sandalwood':'샌달우드','Vetiver':'베티버','Patchouli':'패출리','Hinoki':'히노키','Cashmere Wood':'캐시미어 우드','Musk':'머스크','Skin Musk':'스킨 머스크','Amber':'앰버','Ambery':'앰버리','Ambroxan':'앰브록산','Incense':'인센스','Benzoin':'벤조인','Black Pepper':'블랙페퍼','Pink Pepper':'핑크페퍼','Cinnamon':'시나몬','Spicy':'스파이시','Clove':'정향','Raspberry':'라즈베리'};
+const NEEDS={settle:['편안하게 안착하고 싶어요','흩어진 마음을 한곳에'],clarity:['머리를 맑게, 집중하고 싶어요','생각을 정리하고 몰입'],reflect:['잠시 멈춰 나를 돌아보고 싶어요','혼자만의 조용한 시간'],sustain:['지금의 열정을 이어가고 싶어요','올라온 에너지를 그대로'],endure:['끝까지 버텨낼 힘이 필요해요','긴 하루의 끝까지'],release:['의무감을 내려놓고 웃고 싶어요','가볍고 자유롭게'],fresh:['새로 시작하는 기분이 필요해요','밝고 산뜻한 전환'],breathe:['자연 속에서 숨 고르고 싶어요','정원·숲·꽃의 여유']};
+const TIMES={morning:['아침·외출 전','하루를 여는 첫 향'],work:['일하거나 공부할 때','책상 앞, 회의 전'],evening:['하루를 마무리하는 저녁','퇴근길, 저녁 시간'],night:['잠들기 전·나만의 공간','방, 침구 주변'],gift:['소중한 사람에게 선물','마음을 전하는 향']};
+const SIZES=[{ml:10,won:32000},{ml:30,won:58000},{ml:50,won:90000}];
+const S13=[
+ {code:'AnnE',ko:'앤',col:'STATE ARCHIVE',mk:'편안하게 안착하고 싶은 순간',top:['Lemon','Yuzu','Grapefruit'],mid:['Lavender','Jasmine'],base:['Cedarwood','Musk'],c:'#a85560',kw:['균형','안착','산뜻'],A:{v:58,a:50,s:45},n:{settle:1,breathe:.4,clarity:.3,fresh:.3},t:{morning:.9,work:.7,evening:.5,night:.3,gift:.7}},
+ {code:'Foggy Study',ko:'포기스터디',col:'STATE ARCHIVE',mk:'집중이 필요한 순간',top:['Orange','Rosemary','Black Pepper'],mid:['Jasmine','Rose'],base:['Woody','Musk','Amber'],c:'#2b5c8a',kw:['몰입','정돈','선명'],A:{v:50,a:42,s:52},n:{clarity:1,sustain:.4,settle:.3},t:{work:1,morning:.6,evening:.3,night:.1,gift:.4}},
+ {code:'Who am I',ko:'후엠아이',col:'STATE ARCHIVE',mk:'멈추고 자신을 돌아보는 순간',top:['Bergamot','Pine','Aqua'],mid:['Incense','Cedarwood','Clary Sage'],base:['Ambroxan','Sandalwood','Musk'],c:'#5a4a8a',kw:['내면','사색','고요'],A:{v:25,a:25,s:70},n:{reflect:1,settle:.3,breathe:.2},t:{night:1,evening:.8,work:.1,morning:.1,gift:.3}},
+ {code:'The Great',ko:'더그레잇',col:'STATE ARCHIVE',mk:'욕망과 열정을 이어가는 순간',top:['Orange','Aqua','Bergamot','Elemi'],mid:['Petitgrain','Peppermint','Rosemary'],base:['Woody','Vetiver','Amber'],c:'#2a6040',kw:['열정','확장','지속'],A:{v:66,a:80,s:55},n:{sustain:1,clarity:.4,fresh:.3},t:{morning:1,work:.7,evening:.4,night:.1,gift:.5}},
+ {code:'Red Tara',ko:'레드타라',col:'STATE ARCHIVE',mk:'버텨낼 에너지가 필요한 순간',top:['Pink Pepper','Raspberry'],mid:['Rose','Neroli','Cinnamon'],base:['Patchouli','Benzoin','Incense'],c:'#a03a3a',kw:['온기','존재감','버팀'],A:{v:35,a:38,s:75},n:{endure:1,sustain:.3,reflect:.2},t:{evening:1,work:.5,morning:.4,night:.3,gift:.5}},
+ {code:'말괄량이',ko:'말괄량이',col:'STATE ARCHIVE',mk:'의무감에서 벗어나 웃는 순간',top:['Sweet Orange','Yuzu','Pink Pepper'],mid:['Magnolia','Jasmine'],base:['Cedarwood','Amber'],c:'#4a8a6a',kw:['자유','경쾌','웃음'],A:{v:55,a:62,s:58},n:{release:1,fresh:.5,sustain:.2},t:{morning:.8,evening:.7,work:.3,night:.2,gift:.8}},
+ {code:'Jane',ko:'제인',col:'New Release',mk:'맑게 숨을 고르고 싶은 순간',top:['Yuzu','Bergamot','Aqua'],mid:['Violet Leaf','Lotus'],base:['Musk','Ambery'],c:'#3f7f86',kw:['맑음','투명','여유'],A:{v:55,a:42,s:45},n:{breathe:1,settle:.75,fresh:.4},t:{morning:.7,work:.6,evening:.6,night:.4,gift:.6}},
+ {code:'New Leaf',ko:'뉴리프',col:'New Release',mk:'새 잎처럼 다시 시작하는 순간',top:['Lemon','Bergamot','Fennel'],mid:['Jasmine','Rose','Aromatic'],base:['Woody','Musk','Amber'],c:'#5f6e30',kw:['시작','산뜻','새 잎'],A:{v:60,a:60,s:40},n:{fresh:.9,clarity:.4,sustain:.3,release:.3},t:{morning:1,work:.6,evening:.3,night:.1,gift:.7}},
+ {code:'Secret Garden',ko:'시크릿가든',col:"Nature's Breath",mk:'숨겨진 감각을 깨우고 싶은 순간',top:['Spicy'],mid:['Narcissus'],base:['Musk'],c:'#5f8a5a',kw:['정원','감각','플로럴'],A:{v:58,a:55,s:45},n:{breathe:.85,release:.8,fresh:.5,reflect:.4},t:{morning:.7,evening:.6,work:.4,night:.3,gift:.8}},
+ {code:'Violet Hill',ko:'바이올릿힐',col:"Nature's Breath",mk:'조용히 마음을 내려놓는 순간',top:['Mandarin'],mid:['Mimosa'],base:['Violet Leaf'],c:'#6a5a8a',kw:['고요','부드러움','파우더리'],A:{v:48,a:28,s:52},n:{breathe:1,reflect:.6,settle:.6},t:{night:1,evening:.8,morning:.3,work:.3,gift:.6}},
+ {code:'Sunlit Window',ko:'선릿윈도우',col:"Nature's Breath",mk:'창가의 햇살처럼 마음을 밝히고 싶은 순간',top:['Green'],mid:['Muguet'],base:['Hinoki'],c:'#b8903a',kw:['햇살','깨끗함','시작'],A:{v:60,a:52,s:45},n:{fresh:1,breathe:.85,release:.5,settle:.3},t:{morning:1,work:.6,evening:.3,night:.1,gift:.7}},
+ {code:'Urban Forest',ko:'어반포레스트',col:"Nature's Breath",mk:'도시 속에서 숲의 온기가 필요한 순간',top:['Clove'],mid:['Jasmine'],base:['Sandalwood'],c:'#3b6a52',kw:['숲','온기','우디'],A:{v:45,a:40,s:58},n:{breathe:.9,endure:.7,clarity:.6,settle:.5},t:{work:.9,evening:.7,night:.5,morning:.4,gift:.5}},
+ {code:'Arirang',ko:'아리랑',col:'GAT by SHIFTI',mk:'아린 마음을 품고 함께 살아가는 순간',top:['Angelica','Thyme','Soft Lavender'],mid:['Lotus','Magnolia','Iris'],base:['Skin Musk','Cashmere Wood','Cedarwood'],c:'#7a3b4f',kw:['연꽃','품격','한국'],A:{v:42,a:35,s:60},n:{reflect:.85,settle:.8,breathe:.4,endure:.4},t:{gift:1,evening:.7,night:.5,morning:.5,work:.3}}
+].map((s,i)=>{const f={},add=(arr,w)=>arr.forEach(x=>{const k=NOTE_FAMILY[x];if(k)f[k]=(f[k]||0)+w/arr.length;});add(s.top,.3);add(s.mid,.4);add(s.base,.3);return {...s,ch:i+1,fam:f};});
+const BY=Object.fromEntries(S13.map(s=>[s.code,s]));
+const BOTTLE=c=>(window.SHIFTI_ASSETS&&SHIFTI_ASSETS.bottle[c]||'').replace(/^assets\//,'../assets/');
+
+/* ══ 문장 읽기: 키워드 → 바라는 것·결·밝기 (기기 안에서만 처리) ══ */
+const LEX=[
+ [/불안|걱정|긴장|초조|떨려|조마|예민|스트레스|압박/,{need:{settle:1.2,breathe:.6},v:-6,s:+14}],
+ [/피곤|지쳤|지친|지침|힘들|버거|녹초|야근|마감/,{need:{endure:1.2,settle:.4},v:-8,a:-12}],
+ [/집중|공부|시험|일|업무|회의|발표|정리|생각/,{need:{clarity:1.2},fam:{green:.4}}],
+ [/우울|슬프|슬픔|외로|허전|그리|눈물|상처|아린|아프/,{need:{reflect:1.1,settle:.5},v:-14}],
+ [/설레|시작|새로|처음|봄|이사|출발|도전/,{need:{fresh:1.2,sustain:.4},v:+10,a:+8}],
+ [/신나|열정|에너지|활기|파이팅|운동|달리/,{need:{sustain:1.2},a:+14}],
+ [/자유|여행|웃|놀|가볍|휴가|주말|벗어나/,{need:{release:1.2,fresh:.4},v:+10}],
+ [/쉬고|쉼|휴식|숨|고요|조용|차분|평온|잠|밤|새벽/,{need:{breathe:.8,settle:.6,reflect:.4},a:-12}],
+ [/숲|나무|산|흙|정원|공원|산책/,{need:{breathe:1},fam:{woody:.5,green:.4}}],
+ [/꽃|장미|봄꽃|플라워|꽃집/,{fam:{floral:.7}}],
+ [/바다|물|비|빗|호수|맑|투명|시원/,{need:{breathe:.6},fam:{green:.3,citrus:.4}}],
+ [/햇살|햇빛|창가|아침|밝/,{need:{fresh:.8},fam:{citrus:.4,green:.3},v:+8}],
+ [/따뜻|포근|온기|겨울|담요|이불|커피|차 한/,{fam:{amber_spice:.5,musk:.5,woody:.3},a:-4}],
+ [/엄마|아빠|부모|연인|친구|선물|고마/,{need:{settle:.3},gift:1}],
+ [/우아|품격|고급|단정|한국|전통/,{fam:{powdery:.4,woody:.3},need:{reflect:.3}}],
+ [/상큼|레몬|유자|귤|오렌지|시트러스/,{fam:{citrus:.9}}],
+ [/분|파우더|비누|포근한 살|머스크/,{fam:{musk:.6,powdery:.5}}]
+];
+function readText(t){
+ const out={need:{},fam:{},v:0,a:0,s:0,gift:0,hits:[]};
+ if(!t)return out;
+ LEX.forEach(([re,e])=>{const m=t.match(re);if(!m)return;out.hits.push(m[0]);
+  Object.entries(e.need||{}).forEach(([k,w])=>out.need[k]=(out.need[k]||0)+w);
+  Object.entries(e.fam||{}).forEach(([k,w])=>out.fam[k]=(out.fam[k]||0)+w);
+  out.v+=e.v||0;out.a+=e.a||0;out.s+=e.s||0;out.gift+=e.gift||0;});
+ return out;
+}
+
+/* ══ 조향 엔진: 13향 점수 → 서로 다른 결의 2~3향 → 비율 ══ */
+function scoreAll(ans,mode){
+ const tx=readText(ans.text);
+ const target={v:50+tx.v,a:50+tx.a,s:50+tx.s};
+ if(mode==='bright'){target.v+=14;target.a+=12;}
+ if(mode==='deep'){target.v-=8;target.a-=16;target.s+=6;}
+ if(ans.intensity==='light')target.a+=6;if(ans.intensity==='deep')target.a-=8;
+ return S13.map(s=>{
+  let sc=0;
+  if(ans.need)sc+=3*(s.n[ans.need]||0);
+  Object.entries(tx.need).forEach(([k,w])=>sc+=1.2*w*(s.n[k]||0));
+  const time=ans.who==='gift'?'gift':ans.time;
+  if(time)sc+=1.4*(s.t[time]||0);
+  if(ans.who==='gift')sc+=.6*(s.t.gift||0);
+  const fams=[...(ans.fams||[])];
+  fams.forEach(f=>sc+=2.2*(s.fam[f]||0));
+  Object.entries(tx.fam).forEach(([f,w])=>sc+=1.4*w*(s.fam[f]||0));
+  const d=Math.hypot(s.A.v-target.v,s.A.a-target.a,(s.A.s-target.s)*.6);
+  sc+=1.6*(1-d/90);
+  const light=(s.fam.citrus||0)+(s.fam.green||0),dark=(s.fam.woody||0)+(s.fam.amber_spice||0)+(s.fam.musk||0);
+  if(mode==='bright')sc+=1.4*light-.6*dark;
+  if(mode==='deep')sc+=1.4*dark-.6*light;
+  if(ans.intensity==='light')sc+=.6*light;if(ans.intensity==='deep')sc+=.6*dark;
+  return {s,sc};
+ }).sort((x,y)=>y.sc-x.sc);
+}
+const famOverlap=(a,b)=>Object.keys(FAM).reduce((t,k)=>t+Math.min(a.fam[k]||0,b.fam[k]||0),0);
+function pick(ranked,avoid,prim){
+ const out=[(ranked.find(x=>!prim||!prim.has(x.s.code))||ranked[0]).s];
+ const rest=ranked.slice(1);
+ while(out.length<3){
+  let best=null,bv=-1e9;
+  rest.forEach(({s,sc})=>{if(out.includes(s))return;
+   const ov=Math.max(...out.map(o=>famOverlap(o,s)));
+   const v=sc-2.2*ov-(avoid&&avoid.has(s.code)?1.2:0);
+   if(v>bv){bv=v;best=s;}});
+  out.push(best);
+ }
+ return out;
+}
+function ratiosFor(ans,mode){
+ let r=ans.intensity==='light'?[50,35,15]:ans.intensity==='deep'?[60,25,15]:[55,30,15];
+ if(mode==='bright')r=[50,30,20];if(mode==='deep')r=[60,25,15];
+ return r;
+}
+function compose(ans){
+ const modes=[['base','기준','지금의 마음에 가장 가까운 블렌드'],['bright','더 밝게','같은 마음을 조금 더 가볍고 환하게'],['deep','더 깊게','같은 마음을 조금 더 차분하고 오래 남게']];
+ const used=new Set(),seen=new Set(),prim=new Set(),res=[];
+ modes.forEach(([m,lbl,desc])=>{
+  let set=pick(scoreAll(ans,m),used,prim);prim.add(set[0].code);
+  let key=set.map(s=>s.code).sort().join('|');
+  if(seen.has(key)){const r=scoreAll(ans,m).filter(x=>!set.includes(x.s));set=[set[0],set[1],r[0].s];key=set.map(s=>s.code).sort().join('|');}
+  seen.add(key);set.forEach(s=>used.add(s.code));
+  const r=ratiosFor(ans,m);
+  res.push(makeBlend(set.map((s,i)=>({code:s.code,pct:r[i]})),{mode:m,label:lbl,desc,need:ans.need,time:ans.who==='gift'?'gift':ans.time}));
+ });
+ return res;
+}
+
+/* ══ 블렌드 객체: 이름·코드·색·노트 ══ */
+function hash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function mixFam(parts){const f={};parts.forEach(p=>Object.entries(BY[p.code].fam).forEach(([k,w])=>f[k]=(f[k]||0)+w*p.pct/100));return f;}
+const ADJ={citrus:['반짝이는','맑게 갠','산뜻한'],green:['푸른','숨 쉬는','이슬 맺힌'],floral:['피어나는','꽃잎 같은','다정한'],powdery:['부드러운','보랏빛','포근한'],woody:['깊은','나무 그늘의','고요한'],musk:['살결 같은','포근한','잔잔한'],amber_spice:['따뜻한','노을빛','은은한'],fruity:['달콤한','붉은','상냥한']};
+const NOUN={settle:['안착','쉼표','제자리'],clarity:['몰입','새벽 책상','선명함'],reflect:['여백','혼자의 밤','속마음'],sustain:['열정','한낮','걸음'],endure:['버팀','저녁의 온기','끝까지'],release:['웃음','주말','자유'],fresh:['첫 장','창가','새 잎'],breathe:['숨','정원','숲길'],gift:['마음','안부','고마움']};
+function makeBlend(parts,meta={}){
+ parts=parts.filter(p=>p.pct>0).sort((a,b)=>b.pct-a.pct);
+ const key=parts.map(p=>p.code+':'+p.pct).join('|');
+ const h=hash(key);
+ const f=mixFam(parts);const dom=Object.entries(f).sort((a,b)=>b[1]-a[1])[0][0];
+ const need=meta.need||Object.entries(BY[parts[0].code].n).sort((a,b)=>b[1]-a[1])[0][0];
+ const nounSet=meta.time==='gift'?NOUN.gift:NOUN[need];
+ const name=meta.name||(ADJ[dom][h%3]+' '+nounSet[(h>>>3)%3]);
+ const code='SB-'+String(h%10000).padStart(4,'0')+'-'+parts.map(p=>String(BY[p.code].ch).padStart(2,'0')).join('');
+ const color=mixColor(parts);
+ const notes={top:[],mid:[],base:[]};
+ parts.forEach(p=>{const s=BY[p.code];[['top','top'],['mid','mid'],['base','base']].forEach(([k,src])=>s[src].forEach(n=>{if(!notes[k].includes(n))notes[k].push(n);}));});
+ Object.keys(notes).forEach(k=>notes[k]=notes[k].slice(0,4));
+ return {id:meta.id||('b'+h.toString(36)),name,code,parts,color,dom,need,notes,mode:meta.mode,label:meta.label,desc:meta.desc,time:meta.time,created:meta.created||Date.now()};
+}
+function hex2rgb(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16));}
+function mixColor(parts){let r=0,g=0,b=0;parts.forEach(p=>{const c=hex2rgb(BY[p.code].c);r+=c[0]*p.pct;g+=c[1]*p.pct;b+=c[2]*p.pct;});const t=parts.reduce((a,p)=>a+p.pct,0)||1;return 'rgb('+[r,g,b].map(x=>Math.round(x/t)).join(',')+')';}
+function tint(c,a){return c.replace('rgb(','rgba(').replace(')',','+a+')');}
+const hexA=(h,a)=>{const [r,g,b]=hex2rgb(h);return `rgba(${r},${g},${b},${a})`;};
+function bottleHTML(b,big){
+ const layers=b.parts.map(p=>`<i style="height:${p.pct}%;background:linear-gradient(90deg,${hexA(BY[p.code].c,.55)},${hexA(BY[p.code].c,.8)})"></i>`).join('');
+ return `<div class="bottle${big?' big':''}"><div class="cap"></div><div class="neck"></div><div class="glass"><div class="liquid">${layers}</div><div class="label"><b>${esc(b.name)}</b>${big?`<em>${b.parts.map(p=>BY[p.code].ko+' '+p.pct).join(' · ')}</em>`:''}<em>${b.code.slice(0,7)}</em></div></div></div>`;
+}
+function stageBG(b){return `radial-gradient(70% 70% at 50% 60%,${tint(b.color,.22)},transparent 70%),linear-gradient(180deg,#fafaf8,#efefec)`;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const won=n=>n.toLocaleString('ko-KR')+'원';
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200);}
+
+/* ══ 저장 (이 기기 localStorage) ══ */
+const KEY='shifti_blends_v1';
+const store={all(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}},
+ save(b){const a=store.all().filter(x=>x.id!==b.id);a.unshift(b);localStorage.setItem(KEY,JSON.stringify(a.slice(0,50)));},
+ get(id){return store.all().find(x=>x.id===id)}};
+const session={variants:[],cur:null};
+function findBlend(id){return session.variants.find(b=>b.id===id)||store.get(id)||(session.cur&&session.cur.id===id?session.cur:null);}
+
+/* ══ HOME ══ */
+const PHRASES=['비 오는 오후, 창가에서 숨 고르고 싶어요','발표 전에 마음을 가라앉히고 싶어요','엄마에게 따뜻한 향을 선물하고 싶어요','새로 시작하는 봄 같은 기분','긴 하루 끝, 나만의 조용한 밤'];
+function typer(){
+ const el=document.getElementById('typed');let i=0,j=0,del=false;
+ (function tick(){if(!document.getElementById('v-home').classList.contains('on')){setTimeout(tick,600);return;}
+  const p=PHRASES[i];el.textContent=p.slice(0,j);
+  if(!del&&j<p.length){j++;setTimeout(tick,70);}else if(!del){del=true;setTimeout(tick,1900);}
+  else if(j>0){j--;setTimeout(tick,28);}else{del=false;i=(i+1)%PHRASES.length;setTimeout(tick,300);}})();
+}
+function heroLab(){
+ const box=document.getElementById('heroLab');
+ const W=1600,H=700,x0=260,x1=1340,step=(x1-x0)/12;
+ let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fdfdfc"/><stop offset="1" stop-color="#e9e9e5"/></linearGradient></defs>
+ <rect width="${W}" height="${H}" fill="url(#fl)"/>
+ <rect x="0" y="560" width="${W}" height="140" fill="#e6e6e1"/>
+ <g stroke="#c9c9c4" stroke-width="6" fill="none"><path d="M200 220 H1400"/><path d="M200 470 H1400"/><path d="M220 220 V600"/><path d="M1380 220 V600"/></g>`;
+ S13.forEach((sc,i)=>{const x=x0+i*step;
+  s+=`<g><rect x="${x-17}" y="120" width="34" height="96" rx="5" fill="#fff" stroke="#d2d2cd"/>
+  <rect x="${x-14}" y="${150}" width="28" height="63" rx="3" fill="${sc.c}" opacity=".78"/>
+  <rect x="${x-4}" y="216" width="8" height="70" fill="#cfcfca"/>
+  <rect x="${x-10}" y="286" width="20" height="14" rx="3" fill="#2b2b2b"/>
+  <circle class="led" data-i="${i}" cx="${x}" cy="309" r="4" fill="#bdbdb8"/>
+  <text x="${x}" y="108" text-anchor="middle" font-size="15" fill="#9a9a95" font-family="Pretendard,sans-serif">${String(i+1).padStart(2,'0')}</text></g>`;});
+ s+=`<g id="carriage"><rect x="740" y="452" width="120" height="16" rx="3" fill="#2b2b2b"/>
+  <rect x="770" y="380" width="60" height="72" rx="6" fill="rgba(255,255,255,.8)" stroke="#c8c8c3"/><rect id="fillr" x="776" y="446" width="48" height="0" rx="3" fill="#b8903a" opacity=".7"/><rect x="788" y="362" width="24" height="18" fill="#111"/></g>
+  <circle id="drop" cx="800" cy="300" r="5" fill="#b8903a" opacity="0"/>
+  </svg>`;
+ box.insertAdjacentHTML('afterbegin',s);
+ const leds=box.querySelectorAll('.led'),car=box.querySelector('#carriage'),drop=box.querySelector('#drop'),fill=box.querySelector('#fillr'),live=document.getElementById('heroLive');
+ const seq=[10,6,0,3,9,11,12];let k=0,lvl=0;
+ setInterval(()=>{if(!document.getElementById('v-home').classList.contains('on'))return;
+  const i=seq[k%seq.length],sc=S13[i],x=x0+i*step;k++;
+  leds.forEach(l=>l.setAttribute('fill','#bdbdb8'));leds[i].setAttribute('fill','#2fa36b');
+  car.style.transition='transform .9s cubic-bezier(.6,0,.2,1)';car.style.transform=`translateX(${x-800}px)`;
+  drop.setAttribute('cx',x);drop.setAttribute('fill',sc.c);
+  drop.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.2},{transform:'translateY(80px)',opacity:1,offset:.9},{transform:'translateY(88px)',opacity:0}],{duration:800,delay:950,iterations:2});
+  lvl=(lvl+9)%63;setTimeout(()=>{fill.setAttribute('y',446-lvl);fill.setAttribute('height',lvl);fill.setAttribute('fill',sc.c);},1600);
+  live.textContent=`CH ${String(i+1).padStart(2,'0')} · ${sc.ko} · ${(4+Math.random()*9).toFixed(2)} g`;
+ },2800);
+}
+function scCard(s,actions=true){
+ return `<div class="sc" data-code="${esc(s.code)}">
+  <div class="ph" style="background:${hexA(s.c,.13)}"><img src="${BOTTLE(s.code)}" alt="${esc(s.ko)} 병" loading="lazy"></div>
+  <h4>${esc(s.ko)} <span>CH ${String(s.ch).padStart(2,'0')}</span></h4>
+  <p>${esc(s.mk)}<br><span style="color:var(--ink3)">${[...s.top,...s.mid,...s.base].slice(0,4).map(n=>NOTE_KO[n]||n).join(' · ')}</span></p>
+  ${actions?`<div class="row"><a href="#/start/${encodeURIComponent(s.code)}">이 향으로 시작</a></div>`:''}</div>`;
+}
+function renderHome(){
+ const cards=[
+  ['#/create','../assets/photo-main_img005.jpg','나만의 블렌드 만들기','질문 여섯 개로 세 가지 블렌드를 받아 보세요.'],
+  ['#/mine','../assets/photo-main_img006.jpg','다시 주문하기','블렌드 코드로 같은 비율을 다시 조제합니다.'],
+  ['../','../assets/photo-main_img004.jpg','맥박·표정으로 측정','카메라 30초 맥박, 5초 표정 읽기.'],
+  ['#/library','../assets/photo-main_banner002.jpg','13향 라이브러리','완성된 향이자 블렌드의 재료.'],
+  ['#/machine','../assets/photo-mainImg7.jpg','블렌딩 머신','매장에서 0.01g 단위로 한 병을 조제합니다.']];
+ document.getElementById('homeCards').innerHTML=cards.map(c=>`<a class="card" href="${c[0]}"><div class="ph"><img src="${c[1]}" alt="" loading="lazy"></div><h4>${c[2]}</h4><p>${c[3]}</p></a>`).join('');
+ document.getElementById('homeLib').innerHTML=S13.slice(0,8).map(s=>scCard(s)).join('');
+ document.getElementById('homeSizes').innerHTML=SIZES.map(z=>`<span>${z.ml}ml <b>${won(z.won)}</b></span>`).join('');
+}
+document.getElementById('askForm').addEventListener('submit',e=>{e.preventDefault();ANS.text=document.getElementById('askInput').value.trim();qi=ANS.text?1:0;location.hash='#/create';});
+
+/* ══ CREATE FLOW ══ */
+const ANS={text:'',who:null,need:null,time:null,fams:[],intensity:null};
+let qi=0;
+const FAM_OPT=[['citrus','시트러스','유자·레몬 같은 과일 껍질'],['green','그린·허브','풀잎, 라벤더, 로즈마리'],['floral','플로럴','재스민, 로즈, 수선화'],['powdery','파우더리','미모사, 아이리스의 부드러움'],['woody','우디','시더우드, 샌달우드, 히노키'],['musk','머스크','포근한 살결 같은 잔향'],['amber_spice','앰버·스파이스','시나몬, 인센스의 온기'],['any','잘 모르겠어요','결은 맡겨 둘게요']];
+const FAM_C={citrus:'#e0b44a',green:'#6f9a5a',floral:'#d68aa0',powdery:'#a89ac8',woody:'#8a6a4a',musk:'#cfc2b4',amber_spice:'#b5683a',any:'#ccc'};
+const QS=[
+ {k:'text',h:'지금 마음을<br>한 문장으로 들려주세요',hint:'떠오르는 장면이나 기분 무엇이든 좋아요. 건너뛰어도 됩니다.',type:'text'},
+ {k:'who',h:'누구를 위한<br>향인가요?',type:'one',opts:[['me','나를 위해','지금의 나에게 맞춘 블렌드'],['gift','선물하려고','그 사람을 떠올리며 답해 주세요']]},
+ {k:'need',h:'지금 향에게<br>바라는 것은?',type:'one',opts:Object.entries(NEEDS).map(([k,v])=>[k,v[0],v[1]])},
+ {k:'time',h:'주로 언제<br>쓰게 될까요?',type:'one',opts:Object.entries(TIMES).map(([k,v])=>[k,v[0],v[1]]),skipIf:()=>ANS.who==='gift'},
+ {k:'fams',h:'끌리는 향의 결을<br>두 가지까지 골라 주세요',type:'multi',max:2,opts:FAM_OPT},
+ {k:'intensity',h:'어느 정도로<br>남으면 좋을까요?',type:'one',opts:[['light','가볍게','가까이 있을 때만 은은하게'],['mid','적당히','하루 동안 편안하게'],['deep','깊게','오래 남고 존재감 있게']]}
+];
+const activeQs=()=>QS.filter(q=>!(q.skipIf&&q.skipIf()));
+function renderQ(){
+ const qs=activeQs();qi=Math.max(0,Math.min(qi,qs.length-1));const q=qs[qi];
+ document.getElementById('prog').style.width=((qi)/qs.length*100)+'%';
+ let h=`<p class="step">${qi+1} / ${qs.length}</p><h2>${q.h}</h2>${q.hint?`<p class="hint">${q.hint}</p>`:''}`;
+ if(q.type==='text'){
+  h+=`<textarea class="say" id="say" rows="2" maxlength="120" placeholder="예) 비 오는 오후, 창가에서 숨 고르고 싶어요">${esc(ANS.text)}</textarea>
+  <div class="examples">${PHRASES.map(p=>`<button type="button" data-ex="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
+ }else{
+  const val=ANS[q.k];
+  h+=`<div class="opts">${q.opts.map(([k,t,d])=>{const on=q.type==='multi'?val.includes(k):val===k;
+   return `<button class="opt${on?' on':''}" data-k="${k}">${q.k==='fams'?`<span class="dot" style="background:${FAM_C[k]}"></span>`:''}<b>${t}</b><small>${d}</small></button>`;}).join('')}</div>`;
+ }
+ const box=document.getElementById('qBox');box.innerHTML=h;
+ box.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const t=document.getElementById('say');t.value=b.dataset.ex;ANS.text=t.value;syncNext();});
+ const say=document.getElementById('say');if(say){say.oninput=()=>{ANS.text=say.value;syncNext();};setTimeout(()=>say.focus({preventScroll:true}),50);}
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(q.type==='multi'){let a=ANS[q.k];if(k==='any')a=a.includes('any')?[]:['any'];else{a=a.filter(x=>x!=='any');a=a.includes(k)?a.filter(x=>x!==k):[...a,k].slice(-q.max);}ANS[q.k]=a;renderQ();}
+  else{ANS[q.k]=k;renderQ();setTimeout(next,260);}});
+ document.getElementById('qBack').style.visibility=qi?'visible':'hidden';
+ syncNext();
+}
+function syncNext(){const q=activeQs()[qi],b=document.getElementById('qNext');
+ const ok=q.type==='text'||(q.type==='multi'?ANS[q.k].length>0:!!ANS[q.k]);
+ b.disabled=!ok;b.innerHTML=(q.type==='text'&&!ANS.text.trim()?'건너뛰기':qi===activeQs().length-1?'블렌드 만들기':'다음')+' <span class="arrow"></span>';}
+function next(){const qs=activeQs();if(qi<qs.length-1){qi++;renderQ();window.scrollTo(0,0);}else{ANS.fams=ANS.fams.filter(f=>f!=='any');location.hash='#/compose';}}
+document.getElementById('qNext').onclick=next;
+document.getElementById('qBack').onclick=()=>{qi--;renderQ();};
+
+/* ══ COMPOSING 연출 ══ */
+function runCompose(){
+ const chan=document.getElementById('chan'),lbl=document.getElementById('chanLbl'),log=document.getElementById('clog');
+ chan.innerHTML=S13.map(()=>'<i style="height:6px"></i>').join('');
+ lbl.innerHTML=S13.map(s=>`<span>${String(s.ch).padStart(2,'0')}</span>`).join('');
+ const bars=[...chan.children];
+ const variants=compose(ANS);session.variants=variants;
+ const ranked=scoreAll(ANS,'base'),max=ranked[0].sc,min=ranked[ranked.length-1].sc;
+ const tx=readText(ANS.text);
+ const steps=[
+  ()=>{log.textContent=tx.hits.length?`문장에서 읽은 단어 — ${tx.hits.slice(0,4).join(', ')}`:'답변을 읽고 있습니다';bars.forEach(b=>b.style.height=(10+Math.random()*60)+'px');},
+  ()=>{log.textContent='13향과의 거리를 계산하고 있습니다';ranked.forEach(({s,sc})=>{bars[s.ch-1].style.height=(12+(sc-min)/(max-min||1)*150)+'px';});},
+  ()=>{log.textContent='서로 다른 결을 가진 향끼리 조합하고 있습니다';const keep=new Set(variants[0].parts.map(p=>p.code));S13.forEach(s=>{const b=bars[s.ch-1];if(keep.has(s.code)){b.style.background=s.c;}else{b.style.height='8px';}});},
+  ()=>{log.textContent='비율을 맞추고 이름을 붙이고 있습니다';variants[0].parts.forEach(p=>bars[BY[p.code].ch-1].style.height=(p.pct*2.6)+'px');},
+  ()=>{location.hash='#/result';}
+ ];
+ let i=0;const go=()=>{if(location.hash!=='#/compose')return;steps[i++]();if(i<steps.length)setTimeout(go,i===steps.length-1?1100:950);};go();
+}
+
+/* ══ RESULT ══ */
+function renderResult(){
+ const v=session.variants;if(!v.length){location.hash='#/create';return;}
+ const tx=readText(ANS.text);
+ document.getElementById('resLead').textContent=(ANS.text?`“${ANS.text}” — `:'')+'마음에 드는 블렌드를 눌러 비율을 다듬고 저장하세요.';
+ document.getElementById('variants').innerHTML=v.map((b,i)=>`<div class="vcard" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.name)} 열기">
+  <div class="lbl"><span>${'ABC'[i]} · ${b.label}</span><span>${b.code}</span></div>
+  <div class="vstage" style="background:${stageBG(b)}">${bottleHTML(b)}</div>
+  <h3>${esc(b.name)}</h3><p class="desc">${b.desc}</p>
+  <div class="ratio">${b.parts.map(p=>`<i style="width:${p.pct}%;background:${BY[p.code].c}"></i>`).join('')}</div>
+  <div class="comp">${b.parts.map(p=>`<div><span class="n" style="--c:${BY[p.code].c}">${BY[p.code].ko}</span><b>${p.pct}%</b></div>`).join('')}</div>
+  <span class="link" style="align-self:flex-start">이 블렌드 열기 <span class="arrow"></span></span></div>`).join('');
+ document.querySelectorAll('.vcard').forEach(c=>{const open=()=>location.hash='#/blend/'+c.dataset.id;c.onclick=open;c.onkeydown=e=>{if(e.key==='Enter')open();};});
+}
+
+/* ══ DETAIL: 비율 조정·저장·주문 ══ */
+let size=1;
+function renderDetail(id){
+ let b=findBlend(id);if(!b){location.hash='#/';return;}
+ session.cur=b;
+ const draw=()=>{
+  document.getElementById('dStage').style.background=stageBG(b);
+  document.getElementById('dStage').innerHTML=bottleHTML(b,true);
+  const saved=!!store.get(b.id);
+  const others=S13.filter(s=>!b.parts.some(p=>p.code===s.code));
+  document.getElementById('dPanel').innerHTML=`
+   <p class="eyebrow">${b.label?b.label+' 블렌드':'나의 블렌드'}</p>
+   <h1 style="margin-top:12px">${esc(b.name)}</h1>
+   <p class="code">${b.code} · ${b.parts.length}향 블렌드 · 주된 결 ${FAM[b.dom]}</p>
+   <div class="ratio" style="height:10px">${b.parts.map(p=>`<i style="width:${p.pct}%;background:${BY[p.code].c}"></i>`).join('')}</div>
+   <div class="block" style="margin-top:22px"><h5>향의 구성</h5>
+    <dl class="pyr"><dt>탑</dt><dd>${b.notes.top.map(n=>NOTE_KO[n]||n).join(', ')}</dd><dt>미들</dt><dd>${b.notes.mid.map(n=>NOTE_KO[n]||n).join(', ')}</dd><dt>베이스</dt><dd>${b.notes.base.map(n=>NOTE_KO[n]||n).join(', ')}</dd></dl></div>
+   <div class="block"><h5>비율 다듬기</h5><div class="tune">
+    ${b.parts.map((p,i)=>`<div class="row"><span class="n" style="--c:${BY[p.code].c}">${BY[p.code].ko}</span><input type="range" min="5" max="90" step="5" value="${p.pct}" data-i="${i}" aria-label="${BY[p.code].ko} 비율"><b style="text-align:right;font-variant-numeric:tabular-nums">${p.pct}%</b>${b.parts.length>2?`<button class="x" data-rm="${i}" aria-label="${BY[p.code].ko} 빼기">×</button>`:'<span></span>'}</div>`).join('')}
+    ${b.parts.length<3?`<select id="addSc"><option value="">+ 향 더하기 (최대 3향)</option>${others.map(s=>`<option value="${esc(s.code)}">${s.ko} — ${s.mk}</option>`).join('')}</select>`:''}
+   </div><p class="note">한 향을 움직이면 나머지가 비율을 나눠 맞춥니다. 합계는 항상 100%입니다.</p></div>
+   <div class="block"><h5>용량</h5><div class="sizesel">${SIZES.map((z,i)=>`<button data-sz="${i}" class="${i===size?'on':''}"><b>${z.ml}ml</b><small>${won(z.won)}</small></button>`).join('')}</div>
+    <div class="actions" style="margin-top:18px">
+     <button class="btn" id="dSave">${saved?'저장됨 — 다시 저장':'내 블렌드에 저장'}</button>
+     <a class="btn ghost" href="#/machine/${b.id}">매장에서 조제 받기 <span class="arrow"></span></a>
+    </div>
+    <p class="note">매장에서 블렌드 코드 <b style="color:var(--ink)">${b.code}</b>를 보여 주세요. 조제 가격은 시안용 기준가입니다.</p></div>
+   <div class="block"><h5>이 블렌드에 담긴 순간</h5>${b.parts.map(p=>`<p style="font-size:14.5px;margin-bottom:6px"><b style="font-weight:500">${BY[p.code].ko}</b> — ${BY[p.code].mk}</p>`).join('')}</div>`;
+  const P=document.getElementById('dPanel');
+  P.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{
+   const i=+r.dataset.i,val=+r.value,parts=b.parts.map(p=>({...p}));
+   const rest=parts.filter((_,j)=>j!==i),restSum=rest.reduce((a,p)=>a+p.pct,0)||1,remain=100-val;
+   if(remain<5*rest.length){r.value=parts[i].pct;return;}
+   parts[i].pct=val;let acc=0;rest.forEach((p,k)=>{p.pct=k===rest.length-1?remain-acc:Math.max(5,Math.round(p.pct/restSum*remain/5)*5);acc+=p.pct;});
+   if(rest[rest.length-1].pct<5){return;}
+   const keepName=b.name;b=makeBlend(parts,{...b,id:undefined,name:keepName,created:b.created});b.parts=parts.filter(p=>p.pct>0);session.cur=b;
+   live(P,b);});
+  P.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{const parts=b.parts.filter((_,j)=>j!==+x.dataset.rm);const t=parts.reduce((a,p)=>a+p.pct,0);parts.forEach(p=>p.pct=Math.round(p.pct/t*20)*5);parts[0].pct+=100-parts.reduce((a,p)=>a+p.pct,0);b=makeBlend(parts,{label:b.label,need:b.need,time:b.time});swap(b);});
+  const add=P.querySelector('#addSc');if(add)add.onchange=()=>{if(!add.value)return;const parts=b.parts.map(p=>({...p,pct:Math.round(p.pct*.8/5)*5}));parts.push({code:add.value,pct:0});parts[parts.length-1].pct=100-parts.reduce((a,p)=>a+p.pct,0);b=makeBlend(parts,{label:b.label,need:b.need,time:b.time});swap(b);};
+  P.querySelectorAll('[data-sz]').forEach(x=>x.onclick=()=>{size=+x.dataset.sz;draw();});
+  P.querySelector('#dSave').onclick=()=>{store.save(b);toast('내 블렌드에 저장했습니다 · '+b.code);draw();};
+ };
+ const swap=nb=>{session.variants=session.variants.map(x=>x.id===id?nb:x);history.replaceState(null,'','#/blend/'+nb.id);id=nb.id;session.cur=nb;b=nb;draw();};
+ function live(P,nb){ /* 슬라이더 조작 중에는 패널을 다시 그리지 않고 값만 바꾼다 */
+  P.querySelectorAll('.tune .row').forEach((row,i)=>{row.querySelector('input').value=nb.parts[i].pct;row.querySelector('b').textContent=nb.parts[i].pct+'%';});
+  P.querySelector('.ratio').innerHTML=nb.parts.map(p=>`<i style="width:${p.pct}%;background:${BY[p.code].c}"></i>`).join('');
+  P.querySelector('.code').textContent=`${nb.code} · ${nb.parts.length}향 블렌드 · 주된 결 ${FAM[nb.dom]}`;
+  document.getElementById('dStage').style.background=stageBG(nb);document.getElementById('dStage').innerHTML=bottleHTML(nb,true);
+  session.variants=session.variants.map(x=>x.id===id?nb:x);id=nb.id;history.replaceState(null,'','#/blend/'+nb.id);
+  P.querySelector('#dSave').textContent='내 블렌드에 저장';P.querySelector('#dSave').onclick=()=>{store.save(nb);toast('내 블렌드에 저장했습니다 · '+nb.code);draw();};
+  P.querySelector('a.btn.ghost').href='#/machine/'+nb.id;
+  P.querySelector('.note b').textContent=nb.code;
+ }
+ draw();
+}
+
+/* ══ LIBRARY / MINE ══ */
+function renderLibrary(){
+ document.getElementById('libAll').innerHTML=S13.map(s=>scCard(s)).join('');
+}
+function startFrom(code){const s=BY[code];if(!s){location.hash='#/library';return;}
+ const comp=S13.filter(x=>x!==s).map(x=>({x,ov:famOverlap(s,x),d:Math.hypot(s.A.v-x.A.v,s.A.a-x.A.a)})).sort((a,b)=>(a.d/40+a.ov)-(b.d/40+b.ov))[0].x;
+ const b=makeBlend([{code:s.code,pct:75},{code:comp.code,pct:25}],{label:'라이브러리에서 시작'});
+ session.variants=[b];location.replace('#/blend/'+b.id);}
+function renderMine(){
+ const a=store.all(),el=document.getElementById('mineList');
+ if(!a.length){el.innerHTML=`<div class="empty"><p>아직 저장한 블렌드가 없습니다.</p><a href="#/create" class="btn" style="margin-top:18px">첫 블렌드 만들기 <span class="arrow"></span></a></div>`;return;}
+ el.innerHTML=`<div class="mine">${a.map(b=>`<a class="vcard" href="#/blend/${b.id}"><div class="lbl"><span>${new Date(b.created).toLocaleDateString('ko-KR')}</span><span>${b.code}</span></div>
+  <div class="vstage" style="background:${stageBG(b)}">${bottleHTML(b)}</div><h3>${esc(b.name)}</h3>
+  <div class="ratio">${b.parts.map(p=>`<i style="width:${p.pct}%;background:${BY[p.code].c}"></i>`).join('')}</div>
+  <div class="comp">${b.parts.map(p=>`<div><span class="n" style="--c:${BY[p.code].c}">${BY[p.code].ko}</span><b>${p.pct}%</b></div>`).join('')}</div>
+  <span style="display:flex;gap:14px;font-size:14px"><span class="link">비율 다듬기</span><span class="link" data-m="${b.id}">다시 조제</span></span></a>`).join('')}</div>`;
+ el.querySelectorAll('[data-m]').forEach(x=>x.onclick=e=>{e.preventDefault();location.hash='#/machine/'+x.dataset.m;});
+}
+
+/* ══ MACHINE: 채널별 목표 무게 → 순서대로 조제 (시뮬레이션 / Web Serial) ══ */
+const DENSITY=0.84;let mSize=1,running=false,port=null,writer=null,reader=null;
+function machineList(){const a=[...session.variants,...store.all()];const seen=new Set();return a.filter(b=>!seen.has(b.id)&&seen.add(b.id));}
+function renderMachine(id){
+ const rails=document.getElementById('rails');
+ rails.innerHTML=S13.map(s=>`<div class="ch" data-ch="${s.ch}"><div class="tube"><i style="height:78%;background:${hexA(s.c,.7)}"></i></div><div class="valve"></div><small>${String(s.ch).padStart(2,'0')}<br>${s.ko}</small></div>`).join('');
+ const list=machineList();const sel=document.getElementById('mBlend');
+ if(!list.length){const demo=makeBlend([{code:'Sunlit Window',pct:55},{code:'Jane',pct:30},{code:'Urban Forest',pct:15}],{label:'예시'});session.variants=[demo];list.push(demo);}
+ sel.innerHTML=list.map(b=>`<option value="${b.id}">${esc(b.name)} · ${b.code}</option>`).join('');
+ if(id&&list.some(b=>b.id===id))sel.value=id;
+ sel.onchange=plan;
+ document.getElementById('mSize').innerHTML=SIZES.map((z,i)=>`<button data-sz="${i}" class="${i===mSize?'on':''}"><b>${z.ml}ml</b><small>${(z.ml*DENSITY).toFixed(1)} g</small></button>`).join('');
+ document.querySelectorAll('#mSize [data-sz]').forEach(x=>x.onclick=()=>{mSize=+x.dataset.sz;document.querySelectorAll('#mSize button').forEach(y=>y.classList.toggle('on',y===x));plan();});
+ plan();
+}
+function curPlan(){const b=machineList().find(x=>x.id===document.getElementById('mBlend').value);const total=SIZES[mSize].ml*DENSITY;
+ return {b,rows:b.parts.map(p=>({s:BY[p.code],pct:p.pct,g:+(total*p.pct/100).toFixed(2),act:0}))};}
+function plan(){const {b,rows}=curPlan();
+ document.getElementById('mTable').innerHTML=rows.map((r,i)=>`<tr><td>${String(r.s.ch).padStart(2,'0')}</td><td>${r.s.ko}</td><td class="r">${r.pct}%</td><td class="r">${r.g.toFixed(2)}</td><td class="r" id="act${i}">—</td></tr>`).join('');
+ document.getElementById('scaleRead').innerHTML='0.00<small style="font-size:.35em"> g</small>';
+ document.getElementById('scaleSub').textContent=`목표 ${rows.reduce((a,r)=>a+r.g,0).toFixed(2)} g · ${SIZES[mSize].ml}ml`;
+ const d=new Date();
+ document.getElementById('mLabel').innerHTML=`<b>${esc(b.name)}</b>SHIFTI Blend · ${SIZES[mSize].ml}ml · ${b.code}<br>${b.parts.map(p=>BY[p.code].ko+' '+p.pct+'%').join(' / ')}<br>조제일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} · 제조번호 ${d.toISOString().slice(2,10).replace(/-/g,'')}-${b.code.slice(3,7)}
+  <div class="sign"><span>전성분: 구성 향 표시사항 병합 (조제 시 출력)</span><span>조제관리사 확인 ☐</span></div>`;
+ document.getElementById('rigState').textContent='대기';
+}
+async function runMachine(){
+ if(running)return;running=true;const btn=document.getElementById('mRun');btn.disabled=true;
+ const {rows}=curPlan();let total=0;const read=document.getElementById('scaleRead'),st=document.getElementById('rigState');
+ for(let i=0;i<rows.length;i++){const r=rows[i],chEl=document.querySelector(`.ch[data-ch="${r.s.ch}"]`);
+  chEl.classList.add('active');st.textContent=`CH ${String(r.s.ch).padStart(2,'0')} ${r.s.ko} 조제 중`;
+  const start=total;
+  if(writer){await writer.write(new TextEncoder().encode(JSON.stringify({cmd:'dispense',ch:r.s.ch,g:r.g})+'\n'));}
+  await new Promise(res=>{const t0=performance.now(),dur=Math.max(900,r.g*140);
+   (function step(now){const k=Math.min(1,(now-t0)/dur),ease=1-Math.pow(1-k,3);
+    r.act=+(r.g*ease+(k===1?(Math.random()-.5)*.04:0)).toFixed(2);total=start+r.act;
+    read.innerHTML=total.toFixed(2)+'<small style="font-size:.35em"> g</small>';document.getElementById('act'+i).textContent=r.act.toFixed(2);
+    chEl.querySelector('.tube i').style.height=(78-ease*8)+'%';
+    if(k<1)requestAnimationFrame(step);else res();})(performance.now());});
+  chEl.classList.remove('active');
+ }
+ const target=rows.reduce((a,r)=>a+r.g,0),err=Math.max(...rows.map(r=>Math.abs(r.act-r.g)/r.g*100));
+ st.textContent=`완료 · 최대 오차 ${err.toFixed(1)}%`;toast('조제 완료 — 라벨을 출력하고 조제관리사 확인을 받으세요');
+ running=false;btn.disabled=false;
+}
+document.getElementById('mRun').onclick=runMachine;
+document.getElementById('mSerial').onclick=async()=>{
+ if(!('serial' in navigator)){toast('이 브라우저는 기기 연결(Web Serial)을 지원하지 않습니다. PC 크롬에서 열어 주세요.');return;}
+ try{port=await navigator.serial.requestPort();await port.open({baudRate:115200});writer=port.writable.getWriter();
+  const c=document.getElementById('conn');c.classList.add('ok');c.querySelector('span').textContent='블렌딩 머신 연결됨 (115200)';toast('기기에 연결했습니다');}
+ catch(e){toast('연결을 취소했습니다');}
+};
+
+/* ══ ROUTER ══ */
+function route(){
+ const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split('/');
+ const map={'':'home',create:'create',compose:'compose',result:'result',blend:'detail',library:'library',mine:'mine',machine:'machine',start:'library'};
+ const v=map[r]??'home';
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ document.querySelectorAll('nav.menu a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='blend'&&a.dataset.r==='create')||(r==='result'&&a.dataset.r==='create')));
+ document.getElementById('menu').classList.remove('open');
+ if(v==='create')renderQ();
+ if(v==='compose')runCompose();
+ if(v==='result')renderResult();
+ if(v==='detail')renderDetail(decodeURIComponent(arg||''));
+ if(r==='start')return startFrom(decodeURIComponent(arg||''));
+ if(v==='library')renderLibrary();
+ if(v==='mine')renderMine();
+ if(v==='machine')renderMachine(arg);
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+addEventListener('scroll',()=>document.getElementById('top').classList.toggle('scrolled',scrollY>8),{passive:true});
+document.getElementById('menuBtn').onclick=()=>{const m=document.getElementById('menu');m.classList.toggle('open');document.getElementById('menuBtn').setAttribute('aria-expanded',m.classList.contains('open'));};
+renderHome();heroLab();typer();route();
+</script>
+</body>
+</html>
