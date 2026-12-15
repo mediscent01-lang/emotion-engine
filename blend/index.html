@@ -253,6 +253,21 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
 .lblset input,.lblset select{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:var(--r);padding:8px;margin-top:3px;color:var(--ink)}
 .lblset .full{grid-column:1/-1}
 #printArea{display:none}
+.card2{width:62mm;height:40mm;padding:2.4mm 3mm;border:1px solid #111;background:#fff;color:#111;display:flex;gap:2.5mm;align-items:center;font-family:Pretendard,sans-serif;font-size:7pt;line-height:1.3;overflow:hidden}
+.card2 .qrb{width:24mm;height:24mm;flex:none}.card2 .qrb svg{display:block;width:24mm!important;height:24mm!important}
+.card2 b{display:block;font-size:1.5em;font-weight:600;letter-spacing:-.02em;margin:.6mm 0}
+.card2 small{display:block;color:#555;font-size:.85em;margin-top:1mm}
+.rv{max-width:560px;margin:0 auto;padding:clamp(28px,6vw,64px) 0}
+.rv .stars{display:flex;gap:6px;margin:10px 0 4px}.rv .stars button{font-size:30px;line-height:1;background:none;border:0;cursor:pointer;color:#cfcfca;padding:2px}.rv .stars button.on{color:#1a1a1a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rv textarea,.rp input,.rp select{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-top:6px}
+.rv h3{font-size:15px;margin-top:22px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.kpi div{border:1px solid var(--line);border-radius:var(--r);padding:14px}.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi small{color:var(--ink3);font-size:12.5px}
+.kpi .ok{border-color:#2f7a4f}.kpi .no{border-color:#a03a3a}
+.rp table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.rp th,.rp td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}.rp th:first-child,.rp td:first-child{text-align:left}
+.rp .scroll{overflow-x:auto}
+.rp .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea .lbl{border:0}}
 </style><style id="pageSize">@page{size:62mm 40mm;margin:0}</style>
 </head>
@@ -454,6 +469,10 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
       </div>
       <div class="console">
         <div class="conn" id="conn"><i></i><span>시뮬레이션 모드</span></div>
+        <details id="reBox"><summary style="font-size:13px;cursor:pointer">다시 조제 (재주문)</summary>
+          <div style="display:flex;gap:8px;margin-top:8px"><input id="reIn" placeholder="식별번호 · 블렌드 코드 · 고객 카드 주소" style="flex:1;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:var(--r);padding:8px"><button class="btn ghost" id="reGo" style="padding:8px 14px">불러오기</button></div>
+          <p class="note" id="reMsg"></p>
+        </details>
         <label style="font-size:13px;color:var(--ink3)">조제할 블렌드
           <select id="mBlend" style="margin-top:6px"></select>
         </label>
@@ -478,6 +497,8 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
         </details>
         <div class="actions">
           <button class="btn ghost" id="mPrint">라벨 출력</button>
+          <button class="btn ghost" id="mCard">고객 카드(QR)</button>
+          <a class="btn ghost" href="#/report">운영 집계 →</a>
           <button class="btn ghost" id="mCsv">판매내역 CSV <span id="mCnt"></span></button>
         </div>
         <p class="note" id="lblWarn" style="color:#a03a3a"></p>
@@ -486,6 +507,8 @@ textarea.say{width:100%;max-width:820px;margin-top:32px;border:0;border-bottom:1
     </div>
   </div>
 </div>
+<div class="view" id="v-r"><div class="wrap"><div class="rv" id="rvBody"></div></div></div>
+<div class="view" id="v-report"><div class="wrap rp" id="rpBody"></div></div>
 </main>
 
 <footer><div class="wrap"><span>© MEDISCENT · SHIFTI Blend Lab (시안)</span><span>인사동 쌈지길 · lab.mediscent.co.kr</span></div></footer>
@@ -1026,10 +1049,10 @@ function recordSale(rows,err){const {b}=curPlan();const d=new Date(),lot=lotNo(d
  const rec={일시:d.toLocaleString('sv-SE').replace('T',' '),식별번호:lot,블렌드코드:b.code,블렌드명:b.name,용량ml:SIZES[mSize].ml,
   구성:b.parts.map(p=>BY[p.code].ko+' '+p.pct+'%').join(' / '),목표g:rows.map(r=>r.g.toFixed(2)).join(' / '),실제g:rows.map(r=>(+r.act).toFixed(2)).join(' / '),
   최대오차pct:err.toFixed(1),조제방식:DEV.info?'기기 '+DEV.info.fw:'시뮬레이션',상태출처:b.state?b.state.source:'질문',
-  상태:b.state?`밝기 ${b.state.v} 에너지 ${b.state.a} 긴장 ${b.state.s}`:'',조제관리사:c.chk||''};
+  상태:b.state?`밝기 ${b.state.v} 에너지 ${b.state.a} 긴장 ${b.state.s}`:'',조제관리사:c.chk||'',배합:recipeOf(b),재주문:REORDER&&REORDER.blendId===b.id?(REORDER.lot||'예'):''};
  const a=sales();a.push(rec);localStorage.setItem(SALES_KEY,JSON.stringify(a.slice(-2000)));drawLabel();}
 function downloadCsv(){const a=sales();if(!a.length){toast('아직 조제 기록이 없습니다');return;}
- const cols=Object.keys(a[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const cols=[...new Set(a.flatMap(r=>Object.keys(r)))];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv='\ufeff'+[cols.map(q).join(','),...a.map(r=>cols.map(k=>q(r[k])).join(','))].join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const d=new Date();
  const el=document.createElement('a');el.href=url;el.download=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_블렌드_판매내역.csv`;el.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -1037,10 +1060,138 @@ document.getElementById('mPrint').onclick=()=>{const {b}=curPlan();document.getE
 document.getElementById('mCsv').onclick=downloadCsv;
 initLabelSettings();
 
+/* ══ 검증 장치: 고객 카드·후기·재주문·주간 집계 (2026-12-15) ══
+   FEEDBACK_URL: 구글 Apps Script 웹앱 주소(블렌딩머신/20261215_후기수집_AppsScript.gs). 비어 있으면
+   고객 화면은 '후기 코드'를 보여 주고, 매장이 운영 집계 화면에서 대신 입력한다. 개인정보(이름·연락처)는 받지 않는다. */
+const FEEDBACK_URL='';
+const SITE='https://lab.mediscent.co.kr/blend/';
+const FB_KEY='shifti_feedback_v1';let REORDER=null;
+const CH2CODE=Object.fromEntries(S13.map(s=>[s.ch,s.code]));
+function recipeOf(b){return b.parts.map(p=>BY[p.code].ch+'.'+p.pct).join('-');}
+function partsOf(r){const parts=String(r||'').split('-').map(x=>{const [c,p]=x.split('.');return {code:CH2CODE[+c],pct:+p};});
+ return parts.length&&parts.every(p=>p.code&&p.pct>0)&&parts.reduce((a,p)=>a+p.pct,0)===100?parts:null;}
+function reviewUrl(b,lot){return SITE+'#/r/'+recipeOf(b)+'/'+encodeURIComponent(lot||'')+'/'+encodeURIComponent(b.name);}
+function lotDate(lot){const m=/^(\d\d)(\d\d)(\d\d)/.exec(lot||'');return m?'20'+m[1]+'.'+m[2]+'.'+m[3]:'';}
+function feedbacks(){try{return JSON.parse(localStorage.getItem(FB_KEY))||[]}catch(e){return []}}
+function saveFeedback(f){const a=feedbacks().filter(x=>!(x.식별번호&&x.식별번호===f.식별번호&&x.출처===f.출처));a.push(f);localStorage.setItem(FB_KEY,JSON.stringify(a.slice(-3000)));}
+let QRLIB=null;
+function loadQR(){if(QRLIB)return QRLIB;QRLIB=new Promise((ok,no)=>{if(window.qrcode)return ok(window.qrcode);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';sc.onload=()=>ok(window.qrcode);sc.onerror=()=>{QRLIB=null;no(new Error('qr'));};document.head.appendChild(sc);});return QRLIB;}
+async function qrSvg(text){const q=(await loadQR())(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true});}
+async function cardHTML(b,lot){const url=reviewUrl(b,lot);
+ return `<div class="card2"><div class="qrb">${await qrSvg(url)}</div><div><span style="letter-spacing:.08em;font-size:.85em">SHIFTI BLEND</span><b>${esc(b.name)}</b>${b.parts.map(p=>BY[p.code].ko+' '+p.pct+'%').join(' · ')}<small>${lot?'식별번호 '+lot:b.code}<br>QR로 후기를 남기고, 같은 향을 다시 주문하세요</small></div></div>`;}
+document.getElementById('mCard').onclick=async()=>{const {b}=curPlan();const lot=LAST&&LAST.blendId===b.id?LAST.lot:'';
+ if(!lot)toast('조제 전이라 식별번호 없이 출력합니다');
+ try{const pa=document.getElementById('printArea');pa.innerHTML=await cardHTML(b,lot);window.print();}catch(e){toast('QR을 만들지 못했습니다 — 인터넷 연결을 확인하세요');}};
+
+/* 다시 조제: 식별번호 / 블렌드 코드 / 고객 카드 주소 */
+function findForReorder(q){q=q.trim();
+ const m=/#\/r\/([0-9.\-]+)\/([^/]*)\/?(.*)$/.exec(q);
+ if(m){const parts=partsOf(m[1]);if(parts)return {parts,name:decodeURIComponent(m[3]||''),lot:decodeURIComponent(m[2]||'')};}
+ const sa=sales().slice().reverse().find(r=>r.식별번호===q||r.블렌드코드===q);
+ if(sa){let parts=partsOf(sa.배합);
+  if(!parts){const byKo=Object.fromEntries(S13.map(s=>[s.ko,s.code]));parts=String(sa.구성||'').split(' / ').map(x=>{const mm=/^(.+) (\d+)%$/.exec(x);return mm&&byKo[mm[1]]?{code:byKo[mm[1]],pct:+mm[2]}:null;});if(parts.some(p=>!p))parts=null;}
+  if(parts)return {parts,name:sa.블렌드명,lot:sa.식별번호,ml:sa.용량ml};}
+ const st=store.all().find(b=>b.code===q);if(st)return {parts:st.parts,name:st.name,lot:''};
+ return null;}
+function startReorder(f){const b=makeBlend(f.parts.map(p=>({...p})),{name:f.name||undefined,label:'재주문'});store.save(b);REORDER={blendId:b.id,lot:f.lot};
+ if(f.ml){const i=SIZES.findIndex(z=>z.ml===+f.ml);if(i>=0)mSize=i;}
+ if(location.hash==='#/machine/'+b.id)renderMachine(b.id);else location.hash='#/machine/'+b.id;return b;}
+document.getElementById('reGo').onclick=()=>{const f=findForReorder(document.getElementById('reIn').value);const msg=document.getElementById('reMsg');
+ if(!f){msg.textContent='찾지 못했습니다. 이 기기에 판매 기록이 없으면 고객 카드 QR 주소를 붙여 넣으세요.';return;}
+ const b=startReorder(f);msg.textContent='불러옴: '+b.name+(f.lot?' (원래 식별번호 '+f.lot+')':'')+' — 조제하면 판매내역에 재주문으로 기록됩니다.';};
+
+/* 고객 화면 #/r/배합/식별번호/이름 */
+function renderReview(seg){const [rc,lotE,nameE]=seg;const parts=partsOf(rc);const box=document.getElementById('rvBody');
+ if(!parts){box.innerHTML='<p class="lead">카드 주소를 읽지 못했습니다. 매장에 문의해 주세요 · 070-4365-4807</p>';return;}
+ const lot=decodeURIComponent(lotE||''),name=decodeURIComponent(nameE||'');
+ const b=makeBlend(parts.map(p=>({...p})),{name:name||undefined});
+ const sent=feedbacks().find(f=>f.식별번호===lot&&lot&&f.출처==='고객');
+ const F={별점:0,강도:'',재구매:'',메모:''};
+ box.innerHTML=`<p class="eyebrow">MY SHIFTI BLEND</p><h1 class="h2" style="margin-top:10px">${esc(b.name)}</h1>
+  <p class="lead" style="margin-top:10px">${b.parts.map(p=>BY[p.code].ko+' '+p.pct+'%').join(' · ')}</p>
+  <p class="note">${lot?'식별번호 '+esc(lot)+(lotDate(lot)?' · 조제 '+lotDate(lot):''):b.code}</p>
+  <div style="max-width:220px;margin:18px 0">${bottleHTML(b,true)}</div>
+  <h3>이 향, 어떠셨어요?</h3>
+  <div class="stars" id="rvStars">${[1,2,3,4,5].map(i=>`<button data-v="${i}" aria-label="${i}점">★</button>`).join('')}</div>
+  <h3>향의 세기</h3><div class="chips" data-k="강도">${['약해요','딱 좋아요','강해요'].map(x=>`<button>${x}</button>`).join('')}</div>
+  <h3>다시 쓰고 싶으세요?</h3><div class="chips" data-k="재구매">${['네','글쎄요','아니요'].map(x=>`<button>${x}</button>`).join('')}</div>
+  <h3>한 줄 남기기 (선택)</h3><textarea id="rvMemo" rows="2" maxlength="140" placeholder="이름·연락처는 적지 말아 주세요"></textarea>
+  <div class="actions" style="margin-top:16px"><button class="btn" id="rvSend">후기 보내기</button></div>
+  <p class="note" id="rvMsg">${sent?'이미 후기를 남기셨어요. 다시 보내면 새 후기로 바뀝니다.':''}</p>
+  <h3 style="margin-top:34px">같은 향 다시 받기</h3>
+  <p class="note">매장 직원에게 이 화면을 보여 주시거나, 전화·카카오톡 채널 「시프트아이」로 아래 코드를 보내 주세요.</p>
+  <p style="font-size:22px;font-weight:600;letter-spacing:.02em;margin:8px 0">${esc(lot||b.code)}</p>
+  <div class="actions"><a class="btn ghost" href="tel:07043654807">전화 주문</a><button class="btn ghost" id="rvCopy">코드 복사</button><button class="btn ghost" id="rvTune">비율 바꿔 새로 만들기</button></div>`;
+ box.querySelectorAll('#rvStars button').forEach(x=>x.onclick=()=>{F.별점=+x.dataset.v;box.querySelectorAll('#rvStars button').forEach(y=>y.classList.toggle('on',+y.dataset.v<=F.별점));});
+ box.querySelectorAll('.chips').forEach(g=>g.querySelectorAll('button').forEach(x=>x.onclick=()=>{F[g.dataset.k]=x.textContent;g.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));}));
+ document.getElementById('rvCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(lot||b.code);toast('복사했습니다');};
+ document.getElementById('rvTune').onclick=()=>{session.cur=b;store.save(b);location.hash='#/blend/'+b.id;};
+ document.getElementById('rvSend').onclick=async()=>{const msg=document.getElementById('rvMsg');
+  if(!F.별점){msg.textContent='별점을 골라 주세요';return;}
+  F.메모=document.getElementById('rvMemo').value.trim().slice(0,140);
+  const rec={일시:new Date().toLocaleString('sv-SE'),식별번호:lot,배합:recipeOf(b),블렌드명:b.name,별점:F.별점,강도:F.강도,재구매:F.재구매,메모:F.메모,출처:'고객'};
+  saveFeedback(rec);
+  if(FEEDBACK_URL){try{await fetch(FEEDBACK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)});msg.textContent='고맙습니다. 후기가 매장에 전해졌어요.';return;}catch(e){}}
+  msg.innerHTML='고맙습니다. 매장 직원에게 이 코드를 보여 주세요: <b>'+esc([lot||b.code,'★'+F.별점,F.강도,F.재구매].filter(Boolean).join(' · '))+'</b>';};
+}
+
+/* 운영 집계 #/report */
+function weekKey(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x;}
+function parseWhen(s){const d=new Date(String(s||'').replace(' ','T'));return isNaN(d)?null:d;}
+function csvParse(t){t=t.replace(/^\ufeff/,'');const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}else if(c!=='\r')f+=c;}
+ if(f||row.length){row.push(f);rows.push(row);}const [h,...r]=rows;return r.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k.trim(),x[i]])));}
+const GOAL={병:20,별점:4.0,오차:95,재주문:10};
+function renderReport(){const box=document.getElementById('rpBody');const incSim=localStorage.getItem('shifti_rp_sim')==='1';
+ const S=sales().filter(r=>incSim||!/시뮬/.test(r.조제방식||''));const FB=feedbacks();
+ const weeks=[];const now=weekKey(new Date());for(let i=0;i<8;i++){const w=new Date(now);w.setDate(w.getDate()-7*i);weeks.push(w);}
+ const stat=w=>{const e=new Date(w);e.setDate(e.getDate()+7);const inW=x=>{const d=parseWhen(x.일시);return d&&d>=w&&d<e;};
+  const s=S.filter(inW),f=FB.filter(inW);const errs=s.map(r=>+r.최대오차pct).filter(x=>!isNaN(x));
+  return {w,병:s.length,ml:s.reduce((a,r)=>a+(+r.용량ml||0),0),오차:errs.length?Math.round(errs.filter(x=>x<=2).length/errs.length*100):null,평균오차:errs.length?(errs.reduce((a,x)=>a+x,0)/errs.length).toFixed(2):'—',
+   측정:s.length?Math.round(s.filter(r=>r.상태출처&&r.상태출처!=='질문').length/s.length*100):null,재주문:s.filter(r=>r.재주문).length,
+   후기:f.length,별점:f.length?(f.reduce((a,x)=>a+(+x.별점||0),0)/f.length):null,다시:f.length?Math.round(f.filter(x=>x.재구매==='네').length/f.length*100):null};};
+ const st=weeks.map(stat);const cur=st[0];
+ const fmtW=w=>(w.getMonth()+1)+'/'+w.getDate();
+ const k=(label,val,unit,ok,goal)=>`<div class="${ok==null?'':ok?'ok':'no'}"><small>${label}</small><b>${val==null?'—':val}${val==null?'':unit}</b><small>기준 ${goal} ${ok==null?'· 데이터 없음':ok?'· 통과':'· 미달'}</small></div>`;
+ const rr=cur.병?Math.round(cur.재주문/cur.병*100):null;
+ box.innerHTML=`<div style="padding-top:clamp(32px,6vw,72px)"><p class="eyebrow">STORE REPORT</p><h1 class="h2" style="margin-top:12px">운영 집계</h1>
+  <p class="lead" style="margin-top:12px">이 기기의 판매내역과 후기로 실험 C(매장 판매)를 판정합니다. 이번 주 ${fmtW(cur.w)}~ 기준.</p></div>
+  <div class="kpi">${k('이번 주 판매',cur.병,'병',cur.병>=GOAL.병,'주 20병')}${k('만족도',cur.별점==null?null:cur.별점.toFixed(1),'/5',cur.별점==null?null:cur.별점>=GOAL.별점,'4.0')}${k('오차 2% 이내',cur.오차,'%',cur.오차==null?null:cur.오차>=GOAL.오차,'95%')}${k('재주문 비율',rr,'%',rr==null?null:rr>=GOAL.재주문,'10%')}</div>
+  <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rpSim" ${incSim?'checked':''} style="width:auto;margin:0"> 시뮬레이션 조제도 포함 (시험용)</label>
+  <h3 style="margin-top:24px">주별</h3><div class="scroll"><table><thead><tr><th>주(월~)</th><th>병</th><th>ml</th><th>오차≤2%</th><th>평균 오차</th><th>측정 연결</th><th>재주문</th><th>후기</th><th>별점</th><th>다시 쓰고 싶음</th></tr></thead><tbody>
+  ${st.map(x=>`<tr><td>${fmtW(x.w)}</td><td>${x.병}</td><td>${x.ml}</td><td>${x.오차==null?'—':x.오차+'%'}</td><td>${x.평균오차}</td><td>${x.측정==null?'—':x.측정+'%'}</td><td>${x.재주문}</td><td>${x.후기}</td><td>${x.별점==null?'—':x.별점.toFixed(1)}</td><td>${x.다시==null?'—':x.다시+'%'}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin-top:28px">후기 대신 입력 (고객이 보여 준 코드·말로 들은 후기)</h3>
+  <div class="row2"><label>식별번호<input id="fbLot" placeholder="261215-1122-0370"></label><label>별점<select id="fbStar"><option value="">—</option>${[5,4,3,2,1].map(i=>`<option>${i}</option>`).join('')}</select></label>
+   <label>세기<select id="fbStr"><option></option><option>약해요</option><option>딱 좋아요</option><option>강해요</option></select></label><label>다시 쓰고 싶음<select id="fbAgain"><option></option><option>네</option><option>글쎄요</option><option>아니요</option></select></label></div>
+  <label style="display:block;margin-top:8px">메모<input id="fbMemo" maxlength="140" placeholder="이름·연락처 적지 않기"></label>
+  <div class="actions"><button class="btn" id="fbSave">후기 저장</button></div>
+  <h3 style="margin-top:28px">자료 주고받기</h3>
+  <div class="actions"><button class="btn ghost" id="rpCsv">판매내역 CSV</button><button class="btn ghost" id="rpFbCsv">후기 CSV</button>
+   <label class="btn ghost" style="cursor:pointer">CSV 가져오기<input type="file" id="rpIn" accept=".csv,text/csv" hidden></label></div>
+  <p class="note">다른 기기의 판매내역 CSV나 구글시트에서 내려받은 후기 CSV를 가져오면 식별번호 기준으로 합칩니다. 측정값 원본은 저장하지 않습니다.</p>
+  <p class="note">최근 후기 ${FB.length}건 · 판매 기록 ${sales().length}건</p>`;
+ document.getElementById('rpSim').onchange=e=>{localStorage.setItem('shifti_rp_sim',e.target.checked?'1':'0');renderReport();};
+ document.getElementById('fbSave').onclick=()=>{const lot=document.getElementById('fbLot').value.trim(),star=+document.getElementById('fbStar').value;
+  if(!lot||!star){toast('식별번호와 별점을 넣어 주세요');return;}
+  const sa=sales().find(r=>r.식별번호===lot);
+  saveFeedback({일시:new Date().toLocaleString('sv-SE'),식별번호:lot,배합:sa?sa.배합||'':'',블렌드명:sa?sa.블렌드명:'',별점:star,강도:document.getElementById('fbStr').value,재구매:document.getElementById('fbAgain').value,메모:document.getElementById('fbMemo').value.trim().slice(0,140),출처:'매장 입력'});
+  toast(sa?'저장했습니다':'저장했습니다 (이 기기에 없는 식별번호)');renderReport();};
+ document.getElementById('rpCsv').onclick=downloadCsv;
+ document.getElementById('rpFbCsv').onclick=()=>{const a=feedbacks();if(!a.length){toast('후기가 없습니다');return;}const cols=[...new Set(a.flatMap(r=>Object.keys(r)))];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='\ufeff'+[cols.map(q).join(','),...a.map(r=>cols.map(c=>q(r[c])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const d=new Date();
+  const el=document.createElement('a');el.href=url;el.download=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_블렌드_후기.csv';el.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ document.getElementById('rpIn').onchange=async e=>{const file=e.target.files[0];if(!file)return;const rows=csvParse(await file.text());
+  if(!rows.length){toast('읽을 줄이 없습니다');return;}
+  if('별점' in rows[0]){rows.forEach(r=>saveFeedback({...r,출처:r.출처||'가져옴'}));toast('후기 '+rows.length+'건을 합쳤습니다');}
+  else if('식별번호' in rows[0]&&'최대오차pct' in rows[0]){const a=sales();const have=new Set(a.map(r=>r.식별번호));const add=rows.filter(r=>!have.has(r.식별번호));localStorage.setItem(SALES_KEY,JSON.stringify([...a,...add].sort((x,y)=>String(x.일시).localeCompare(String(y.일시))).slice(-2000)));toast('판매 '+add.length+'건을 합쳤습니다');}
+  else toast('판매내역이나 후기 CSV가 아닙니다');renderReport();};
+}
+
 /* ══ ROUTER ══ */
 function route(){
  const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split('/');
- const map={'':'home',create:'create',compose:'compose',result:'result',blend:'detail',library:'library',mine:'mine',machine:'machine',start:'library',fromlab:'compose'};
+ const map={'':'home',create:'create',compose:'compose',result:'result',blend:'detail',library:'library',mine:'mine',machine:'machine',start:'library',fromlab:'compose',r:'r',report:'report'};
  const v=map[r]??'home';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('nav.menu a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='blend'&&a.dataset.r==='create')||(r==='result'&&a.dataset.r==='create')));
@@ -1054,6 +1205,8 @@ function route(){
  if(v==='library')renderLibrary();
  if(v==='mine')renderMine();
  if(v==='machine')renderMachine(arg);
+ if(v==='r')renderReview(h.split('/').slice(1));
+ if(v==='report')renderReport();
  window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
